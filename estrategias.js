@@ -81,12 +81,10 @@
     catch (e) { CAT_ERR = e; }
     return CAT;
   }
-  // Matriz de Capacidades: los registros viven embebidos en capacidades_sngrd.html (const CAP = [...]).
+  // Matriz de Capacidades: registros de capacidades_app.json, vía el cargador compartido del portal.
   function capacidades() {
-    return CAP_PROM ||= fetch("capacidades_sngrd.html", { cache: "no-cache" }).then(r => r.text()).then(t => {
-      const i = t.indexOf("const CAP = ["); if (i < 0) return [];
-      const j = t.indexOf("];", i); CAP = JSON.parse(t.slice(i + 12, j + 1)); return CAP;
-    }).catch(() => (CAP = []));
+    return CAP_PROM ||= Promise.resolve(window.CAP_DATOS ? window.CAP_DATOS() : [])
+      .then(r => (CAP = Array.isArray(r) ? r : [])).catch(() => (CAP = []));
   }
   const puntos = cod => (PT[cod] ||= fetch(`data/puntos/${cod}.json`).then(r => r.ok ? r.json() : { n: 0, d: [] }).catch(() => ({ n: 0, d: [] })));
 

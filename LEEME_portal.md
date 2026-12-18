@@ -25,11 +25,11 @@ HTML el navegador bloquea la lectura de datos (`fetch`), por eso se sirve por HT
 | Pestaña | Qué muestra | Tecnología |
 |---|---|---|
 | **Frecuencia de incendios VIIRS** | Puntos de calor VIIRS (2014–2026). Mapa Leaflet con 4 vistas: coropleta · calor · clúster · puntos. Paneles por mes, consolidada, rankings. | D3 + Leaflet (`index.html`) |
-| **Frecuencia de incendios WFS** | Detecciones diarias OroraTech (oct–may). Lee `incendios.parquet` en el navegador. | iframe → `wfs.html` |
+| **Frecuencia de incendios WFS** | Detecciones diarias OroraTech (oct–may). Lee `data/wfs/incendios_web.parquet` en el navegador. | nativo (dentro de `index.html`) |
 | **Área quemada** | Cicatriz de fuego (MapBiomas Fuego, 30 m). | D3 (`index.html`) |
 | **Lluvia antecedente** | Lluvia CHIRPS de los 90 días previos a cada evento. **San Andrés y Providencia**: lluvia de estaciones del IDEAM (CHIRPS no cubre las islas). Overlay opcional de puntos de calor. | D3 (`index.html`) |
 | **Estrategias GRD** | Estrategias SRR–UNGRD **sincronizadas al territorio**: a la izquierda, mapa + **matriz de medidas** (línea de acción × plazo); a la derecha, diagnóstico, prioridades, catálogo y **fichas PDF**. Incluye **nota aclaratoria** (medidas orientativas). | D3 + `estrategias.js` |
-| **Capacidades de respuesta** | Matriz Nacional de Capacidades Incendios SNGRD. | iframe → `capacidades_sngrd.html` |
+| **Capacidades de respuesta** | Matriz Nacional de Capacidades Incendios SNGRD. | nativo (dentro de `index.html`; registros en `data/capacidades/capacidades_app.json`) |
 
 En los mapas D3 (Lluvia, Estrategias GRD, Área) **San Andrés** aparece en un **recuadro (inset)** arriba-izquierda, ya que las islas están lejos del continente.
 
@@ -40,8 +40,7 @@ Cada pestaña tiene un **asistente de IA** flotante (ahora **analiza y compara c
 | Ruta | Rol |
 |---|---|
 | `index.html` | **Portal principal** (punto de entrada). |
-| `wfs.html` | Módulo WFS (OroraTech), embebido por iframe (`?embed=1`). |
-| `capacidades_sngrd.html` | Tablero de Capacidades (datos embebidos). |
+| `data/capacidades/capacidades_app.json` | Registros de Capacidades (pestaña Capacidades, Estrategias GRD y asistente). |
 | `estrategias.js` | Módulo nativo de la pestaña **Estrategias GRD**. |
 | `asistente_datos.js` | Motor de datos del asistente: calcula cifras de todas las pestañas. |
 | `config.js` | Configuración (URL del asistente de IA). |

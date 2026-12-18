@@ -4,6 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
@@ -198,9 +199,6 @@ td.num,th.num{text-align:right}
 .capdot{stroke:var(--surface);stroke-width:1.2;cursor:pointer;fill-opacity:.9}
 .capdot:hover{stroke:var(--ink);stroke-width:1.6}
 g.suave path.dep, g.suave path.mun{fill-opacity:.62}
-.orgleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-2);margin-top:6px}
-.orgleg .tit{width:100%;font-weight:600}
-.orgleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .oi{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
 td.muted,span.muted{color:var(--ink-3)}
 td.rec{min-width:130px}
@@ -211,6 +209,329 @@ th.wbar{min-width:150px}
 .mas{margin-top:10px}
 .aviso.cap{margin-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* =============== Frecuencia de incendios WFS (OroraTech) — módulo nativo =============== */
+/* Estilos del antiguo index.html, acotados a #wfs-app para no chocar con el portal. */
+#pane-wfs .wfsbar{font-size:13px;color:var(--ink-2);margin:0 0 8px}
+#wfs-app{position:relative;container:wfs / inline-size;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:var(--fondo);font-size:14px;border-radius:12px;overflow:clip;box-shadow:var(--shadow);border:1px solid #D9DEE5}
+#wfs-app{
+    --azul:#0E3A66; --azul-2:#1F5A94; --brasa:#C2410C;
+    --fondo:#F2F4F7; --panel:#FFFFFF; --linea:#D9DEE5;
+    --texto:#1B2430; --tenue:#5B6878;
+  }
+#wfs-app *{box-sizing:border-box}
+#wfs-app .wfs-main{flex:1;display:grid;grid-template-columns:minmax(380px,52%) 1fr;min-height:0}
+#wfs-app #wfs-mapa-wrap{position:relative;border-right:1px solid var(--linea);min-height:0}
+#wfs-app #wfs-mapa{position:absolute;inset:0;background:#E6EBF0}
+#wfs-app .leaflet-interactive:focus{outline:none}
+#wfs-app .vista{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:6px;min-width:210px}
+#wfs-app .vista label{color:var(--tenue)}
+#wfs-app .vista select{font:inherit;padding:3px 6px;border:1px solid var(--linea);border-radius:4px;background:#fff;color:var(--texto)}
+#wfs-app .vista .fila{display:flex;flex-direction:column;gap:3px}
+#wfs-app .vista .seg button{font-size:12px;padding:3px 8px}
+#wfs-app .terr-ctl{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:7px 8px;font-size:12px;color:var(--texto);max-width:235px}
+#wfs-app .terr-ctl .seg{display:inline-flex;border:1px solid var(--linea);border-radius:5px;overflow:hidden;width:100%;margin-bottom:5px}
+#wfs-app .terr-ctl .seg button{flex:1;font:inherit;font-size:11.5px;padding:4px 6px;border:0;background:#fff;cursor:pointer;color:var(--texto);white-space:nowrap}
+#wfs-app .terr-ctl .seg button+button{border-left:1px solid var(--linea)}
+#wfs-app .terr-ctl .seg button[aria-pressed="true"]{background:var(--azul);color:#fff}
+#wfs-app .terr-ctl select{width:100%;font:inherit;font-size:12px;padding:3px 5px;margin-top:4px;border:1px solid var(--linea);border-radius:5px;background:#fff;color:var(--texto)}
+#wfs-app .terr-ctl .catttl{font-weight:600;color:var(--tenue);font-size:11px;margin-top:5px}
+#wfs-app .terr-ctl .catleg{margin-top:4px;max-height:128px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#wfs-app .terr-ctl .catleg span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tenue);line-height:1.2}
+#wfs-app .terr-ctl .catleg i{width:11px;height:11px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.15)}
+#wfs-app .leyenda{background:#fff;padding:8px 10px;border:1px solid var(--linea);border-radius:4px;font-size:12px;line-height:1.5;min-width:150px}
+#wfs-app .leyenda b{display:block;margin-bottom:4px;font-weight:600}
+#wfs-app .leyenda i{display:inline-block;width:14px;height:10px;margin-right:6px;border:1px solid rgba(0,0,0,.15);vertical-align:middle}
+#wfs-app .leyenda i.pt{width:10px;height:10px;border-radius:50%}
+#wfs-app .leyenda .grad{height:10px;width:160px;border-radius:2px;background:linear-gradient(90deg,#2B6CB0,#38A169,#ECC94B,#DD6B20,#C53030)}
+#wfs-app .leyenda .extremos{display:flex;justify-content:space-between;color:var(--tenue)}
+#wfs-app .leyenda .nota{color:var(--tenue);margin-top:4px}
+#wfs-app #wfs-panel{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:12px 18px 14px}
+#wfs-app .barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#wfs-app #wfs-miga{font-size:1.1rem;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#wfs-app #wfs-miga button{all:unset;cursor:pointer;color:var(--azul-2);border-bottom:1px solid transparent}
+#wfs-app #wfs-miga button:hover,#wfs-app #wfs-miga button:focus-visible{border-bottom-color:var(--azul-2)}
+#wfs-app #wfs-miga .actual{color:var(--texto)}
+#wfs-app #wfs-miga .div{color:var(--tenue);font-weight:400}
+#wfs-app #wfs-total{color:var(--tenue);font-size:.88rem}
+#wfs-app .controles{display:flex;flex-direction:column;gap:8px;padding:8px 12px;background:var(--panel);border:1px solid var(--linea);border-radius:6px;margin-bottom:12px}
+#wfs-app .fila-ctl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
+#wfs-app .fila-ctl .izq{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+#wfs-app .grupo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#wfs-app .grupo > span{color:var(--tenue);font-size:.82rem;margin-right:2px}
+#wfs-app .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--linea);border-radius:999px;background:#fff;cursor:pointer;font:inherit;font-size:.85rem;color:var(--texto)}
+#wfs-app .chip .sw{width:10px;height:10px;border-radius:50%}
+#wfs-app .chip[aria-pressed="false"]{color:#9AA4B1;background:#F6F7F9}
+#wfs-app .chip[aria-pressed="false"] .sw{background:#C9CFD7 !important}
+#wfs-app .chip.conf{padding:4px 8px;font-variant-numeric:tabular-nums}
+#wfs-app .chip:focus-visible,#wfs-app .seg button:focus-visible,#wfs-app .link:focus-visible,#wfs-app .vista select:focus-visible{outline:2px solid var(--azul-2);outline-offset:2px}
+#wfs-app .link{all:unset;cursor:pointer;color:var(--azul-2);font-size:.82rem;text-decoration:underline;text-underline-offset:2px}
+#wfs-app .seg{display:inline-flex;border:1px solid var(--linea);border-radius:5px;overflow:hidden}
+#wfs-app .seg button{font:inherit;font-size:.82rem;padding:4px 10px;border:0;background:#fff;cursor:pointer;color:var(--texto)}
+#wfs-app .seg button+button{border-left:1px solid var(--linea)}
+#wfs-app .seg button[aria-pressed="true"]{background:var(--azul);color:#fff}
+#wfs-app #wfs-graficas{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(160px,1fr));gap:10px;flex:1}
+#wfs-app #wfs-g-consolidada{margin-top:12px;flex:none}
+#wfs-app #wfs-g-consolidada .lienzo{flex:none;height:320px;min-height:320px}
+#wfs-app .graf{background:var(--panel);border:1px solid var(--linea);border-radius:6px;padding:8px 12px 4px;display:flex;flex-direction:column;min-height:0}
+#wfs-app .graf h3{margin:0;font-size:.98rem;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#wfs-app .graf h3 small{font-weight:400;color:var(--tenue);font-size:.8rem}
+#wfs-app .graf .lienzo{position:relative;flex:1;min-height:150px;margin-top:2px}
+#wfs-app #wfs-cargando{position:fixed;inset:0;background:rgba(242,244,247,.94);display:flex;align-items:center;justify-content:center;z-index:2000}
+#wfs-app #wfs-cargando div{max-width:520px;padding:24px 28px;background:#fff;border:1px solid var(--linea);border-radius:8px;border-top:4px solid var(--brasa)}
+#wfs-app #wfs-cargando h2{margin:0 0 6px;font-size:1.05rem}
+#wfs-app #wfs-cargando p{margin:0;color:var(--tenue);line-height:1.5}
+#wfs-app #wfs-cargando code{background:#F1F3F6;padding:1px 5px;border-radius:3px;color:var(--texto)}
+#wfs-app #wfs-complementarias{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+#wfs-app #wfs-complementarias > h2{margin:0;font-size:1.05rem;font-weight:700;color:var(--azul)}
+#wfs-app #wfs-complementarias > p{margin:-4px 0 0;color:var(--tenue);font-size:.84rem}
+#wfs-app .fila2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#wfs-app .fila2.solo > #wfs-g-top{display:none}
+#wfs-app .fila2.solo{grid-template-columns:1fr}
+#wfs-app .graf .desc{margin:2px 0 6px;color:var(--tenue);font-size:.8rem;line-height:1.4}
+#wfs-app #wfs-g-top .lienzo,#wfs-app #wfs-g-mes .lienzo{min-height:280px}
+#wfs-app #wfs-estac{display:grid;gap:2px;font-size:.78rem;overflow-x:auto;padding-bottom:4px}
+#wfs-app #wfs-estac .rot{color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;align-self:center}
+#wfs-app #wfs-estac .rot.clic{cursor:pointer;color:var(--azul-2)}
+#wfs-app #wfs-estac .rot.clic:hover{text-decoration:underline}
+#wfs-app #wfs-estac .mes{color:var(--tenue);text-align:center;padding-bottom:2px}
+#wfs-app #wfs-estac .celda{height:24px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-variant-numeric:tabular-nums;min-width:34px}
+#wfs-app #wfs-estac-ley{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--tenue);margin-top:6px}
+#wfs-app #wfs-estac-ley .barra-c{width:180px;height:10px;border-radius:2px;background:linear-gradient(90deg,#FDE7CF,#F7B97E,#EE8547,#D2512A,#9A2617)}
+#wfs-app .vacio{color:var(--tenue);padding:16px 0;font-size:.85rem}
+#wfs-app .wfs-pie{padding:6px 22px;font-size:.75rem;color:var(--tenue);background:var(--panel);border-top:1px solid var(--linea)}
+@container wfs (max-width:980px){
+#wfs-app .wfs-main{grid-template-columns:1fr;grid-auto-rows:min-content}
+#wfs-app #wfs-mapa-wrap{height:60vh;border-right:0;border-bottom:1px solid var(--linea)}
+#wfs-app #wfs-panel{overflow:visible}
+}
+@container wfs (max-width:640px){
+#wfs-app #wfs-graficas{grid-template-columns:1fr}
+#wfs-app .fila2{grid-template-columns:1fr}
+}
+/* Sin scroll interno: el panel de gráficas fluye con la página y el mapa queda fijo a la vista al bajar */
+#wfs-app .wfs-main{height:auto;min-height:0;align-items:start}
+#wfs-app #wfs-panel{overflow:visible}
+#wfs-app #wfs-mapa-wrap{position:sticky;top:0;height:min(86vh,900px);min-height:560px}
+#wfs-app #wfs-cargando{position:absolute}
+/* Neutraliza estilos del portal con el mismo nombre de clase (.seg, .leyenda, .chip, select) */
+#wfs-app .seg{padding:0;gap:0;background:#fff;flex-wrap:nowrap;max-width:none}
+#wfs-app .seg button{border-radius:0;flex:0 1 auto;box-shadow:none;font-weight:400}
+#wfs-app .seg button[aria-pressed="true"]{box-shadow:none;color:#fff}
+#wfs-app .terr-ctl .seg button{flex:1}
+#wfs-app .leyenda{display:block;gap:0;color:var(--texto);margin-top:0;font-variant-numeric:normal}
+#wfs-app .leyenda i{border-radius:0}
+#wfs-app .leyenda i.pt{border-radius:50%}
+#wfs-app .chip{font-weight:400}
+#wfs-app select{max-width:none}
+@container wfs (max-width:980px){ #wfs-app #wfs-mapa-wrap{position:relative;height:60vh;min-height:0} }
+@media print{
+  #wfs-app{box-shadow:none;border:0}
+  #wfs-app .wfs-main{height:auto !important;min-height:0 !important;grid-template-columns:1fr !important}
+  #wfs-app #wfs-mapa-wrap{height:440px !important;border-right:0}
+  #wfs-app #wfs-panel{overflow:visible !important}
+  #wfs-app section{break-inside:auto}
+}
+
+/* =============== Capacidades de respuesta (Matriz Nacional SNGRD) — módulo nativo =============== */
+/* Estilos del antiguo capacidades_sngrd.html, acotados a #cap-app para no chocar con el portal. */
+#pane-cap .wfsbar{font-size:13px;color:var(--ink-2);margin:0 0 8px}
+#cap-app{position:relative;container:cap / inline-size;font-family:var(--font-body); color:var(--ink); background:var(--bg);
+  font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased;;border-radius:12px;box-shadow:var(--shadow)}
+#cap-app{
+  --navy:#13463F; --blue:#1C7A68; --blue2:#2E9E86; --blue-soft:#D4EBE4;
+  --yellow:#FFC72C; --red:#E4002B; --flag-blue:#003DA5;
+  --bg:#EBEFF4; --card:#FFFFFF; --border:#D7DEE8; --border2:#E7ECF3;
+  --ink:#16233B; --muted:#5E6E86; --sea:#DCE6F0;
+  --font-display:'Barlow Semi Condensed', system-ui, -apple-system, sans-serif;
+  --font-body:'Inter', system-ui, -apple-system, sans-serif;
+  --shadow:0 1px 2px rgba(20,49,90,.06), 0 4px 16px rgba(20,49,90,.06);
+}
+#cap-app *{box-sizing:border-box}
+#cap-app h1,#cap-app h2,#cap-app h3,#cap-app .d{font-family:var(--font-display); letter-spacing:.2px;}
+#cap-app a{color:var(--blue)}
+#cap-app .top img.logo{height:52px; width:auto; display:block;}
+#cap-app .top .titles{display:flex; flex-direction:column; gap:2px; border-left:1px solid var(--border); padding-left:20px;}
+#cap-app .top .kicker{font-family:var(--font-display); font-weight:600; font-size:12px; letter-spacing:2px;
+  text-transform:uppercase; color:var(--blue2);}
+#cap-app .top h1{margin:0; font-size:21px; font-weight:700; color:var(--navy); line-height:1.05;}
+#cap-app .top .sub{font-size:12.5px; color:var(--muted);}
+#cap-app .wrap{max-width:1360px; margin:0 auto; padding:22px 24px 40px;}
+#cap-app .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px;}
+#cap-app .kpi{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px;
+  box-shadow:var(--shadow); position:relative; overflow:hidden;}
+#cap-app .kpi::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--blue);}
+#cap-app .kpi.k2::before{background:var(--yellow)}
+#cap-app .kpi.k3::before{background:var(--blue2)}
+#cap-app .kpi.k4::before{background:var(--red)}
+#cap-app .kpi .num{font-family:var(--font-display); font-weight:700; font-size:34px; color:var(--navy); line-height:1;}
+#cap-app .kpi .lbl{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-top:8px;}
+#cap-app .kpi .foot{font-size:11.5px; color:var(--blue2); margin-top:4px;}
+#cap-app .grid{display:grid; grid-template-columns:1.55fr 1fr; gap:16px; align-items:start;}
+#cap-app .panel{background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow);}
+#cap-app .panel .ph{padding:13px 16px; border-bottom:1px solid var(--border2); display:flex; align-items:center;
+  justify-content:space-between; gap:10px;}
+#cap-app .panel .ph h2{margin:0; font-size:15px; font-weight:600; color:var(--navy);}
+#cap-app .panel .ph .hint{font-size:11.5px; color:var(--muted); font-family:var(--font-body);}
+#cap-app .panel .pb{padding:16px;}
+#cap-app #cap-map{height:560px; width:100%; border-radius:0 0 12px 12px; background:var(--sea); z-index:0;}
+#cap-app .map-tools{display:flex; gap:8px; align-items:center;}
+#cap-app .btn{font-family:var(--font-display); font-weight:600; font-size:12.5px; letter-spacing:.3px;
+  border:1px solid var(--border); background:#fff; color:var(--blue); padding:6px 12px; border-radius:8px;
+  cursor:pointer; transition:.15s;}
+#cap-app .btn:hover{background:var(--blue); color:#fff; border-color:var(--blue);}
+#cap-app .btn[disabled]{opacity:.4; cursor:default; background:#fff; color:var(--muted);}
+#cap-app .legend{background:rgba(255,255,255,.94); border:1px solid var(--border); border-radius:8px; padding:9px 11px;
+  font-size:11.5px; box-shadow:var(--shadow); line-height:1.7;}
+#cap-app .legend .lt{font-family:var(--font-display); font-weight:600; color:var(--navy); margin-bottom:4px; font-size:12px;}
+#cap-app .legend i{display:inline-block; width:13px; height:13px; margin-right:6px; border-radius:3px; vertical-align:-1px; border:1px solid rgba(0,0,0,.08);}
+#cap-app .leaflet-tooltip.ungrd-tip{background:var(--navy); color:#fff; border:0; border-radius:7px; padding:7px 10px;
+  font-family:var(--font-body); font-size:12px; box-shadow:0 4px 14px rgba(0,0,0,.25);}
+#cap-app .leaflet-tooltip.ungrd-tip::before{display:none}
+#cap-app .leaflet-tooltip.ungrd-tip b{font-family:var(--font-display); font-size:13px;}
+#cap-app .leaflet-tooltip.ungrd-tip .tc{color:var(--yellow); font-weight:700;}
+#cap-app .filters{display:flex; flex-direction:column; gap:12px;}
+#cap-app .field label{display:block; font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-bottom:5px; font-weight:600;}
+#cap-app .field select,#cap-app .field input{width:100%; font-family:var(--font-body); font-size:13.5px; color:var(--ink);
+  border:1px solid var(--border); border-radius:8px; padding:9px 11px; background:#fff; outline:none;}
+#cap-app .field select:focus,#cap-app .field input:focus{border-color:var(--blue2); box-shadow:0 0 0 3px rgba(46,111,176,.15);}
+#cap-app .reset{align-self:flex-start;}
+#cap-app .brk{display:flex; flex-direction:column; gap:9px;}
+#cap-app .brk .row{display:grid; grid-template-columns:1fr auto; gap:8px 10px; align-items:center;}
+#cap-app .brk .name{font-size:12.5px; color:var(--ink);}
+#cap-app .brk .val{font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--navy); text-align:right; min-width:26px;}
+#cap-app .brk .bar{grid-column:1 / -1; height:7px; background:var(--border2); border-radius:5px; overflow:hidden; margin-top:-2px;}
+#cap-app .brk .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--blue2),var(--blue)); border-radius:5px;}
+#cap-app .subgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+#cap-app .mini h3{margin:0 0 10px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); font-weight:600;}
+#cap-app .chip{display:flex; justify-content:space-between; font-size:12.5px; padding:5px 0; border-bottom:1px dashed var(--border2);}
+#cap-app .chip:last-child{border-bottom:0}
+#cap-app .chip b{font-family:var(--font-display); color:var(--navy);}
+#cap-app .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0px;}
+#cap-app .scope-tag{display:inline-flex; align-items:center; gap:7px; background:var(--blue-soft); color:var(--blue);
+  font-family:var(--font-display); font-weight:600; font-size:12.5px; padding:5px 11px; border-radius:20px;}
+#cap-app .scope-tag .x{cursor:pointer; font-weight:700; opacity:.7}
+#cap-app .scope-tag .x:hover{opacity:1}
+#cap-app .tablewrap{margin-top:16px;}
+#cap-app .tbar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+#cap-app .tbar .search{position:relative; min-width:240px; flex:1; max-width:360px;}
+#cap-app .tbar .search input{width:100%; padding:9px 11px 9px 34px; border:1px solid var(--border); border-radius:8px; font-size:13.5px;}
+#cap-app .tbar .search svg{position:absolute; left:10px; top:50%; transform:translateY(-50%); opacity:.5;}
+#cap-app .tbl-scroll{overflow:auto; max-height:520px; border-top:1px solid var(--border2); margin-top:2px;}
+#cap-app table{width:100%; border-collapse:collapse; font-size:12.8px;}
+#cap-app thead th{position:sticky; top:0; background:var(--navy); color:#fff; font-family:var(--font-display); font-weight:600;
+  text-align:left; padding:10px 12px; letter-spacing:.3px; white-space:nowrap; z-index:1; font-size:12.5px;}
+#cap-app tbody td{padding:9px 12px; border-bottom:1px solid var(--border2); vertical-align:top;}
+#cap-app tbody tr:hover{background:#F4F8FD;}
+#cap-app .badge{display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; white-space:nowrap;}
+#cap-app .b-op{background:#E4F3E7; color:#1E7A38;}
+#cap-app .b-rest{background:#FEF3D6; color:#9A6B00;}
+#cap-app .b-mant{background:#FDE7E7; color:#B02525;}
+#cap-app .b-nd{background:#EDEFF3; color:#5E6E86;}
+#cap-app .lvl{font-family:var(--font-display); font-weight:600; color:var(--blue);}
+#cap-app .tnum{font-family:var(--font-display); font-weight:700; color:var(--navy);}
+#cap-app .muted{color:var(--muted)}
+#cap-app .empty{padding:40px; text-align:center; color:var(--muted);}
+#cap-app .count-note{font-size:12px; color:var(--muted);}
+#cap-app thead th.th-new{background:#7A5A00; border-left:1px solid rgba(255,255,255,.18);}
+#cap-app td.td-new{background:#FFFBF0;}
+#cap-app thead th:nth-child(1){min-width:240px}
+#cap-app thead th:nth-child(2){min-width:140px}
+#cap-app thead th:nth-child(3){min-width:180px}
+#cap-app thead th:nth-child(4){min-width:240px}
+#cap-app thead th:nth-child(5){min-width:90px}
+#cap-app thead th:nth-child(6){min-width:140px}
+#cap-app thead th:nth-child(7){min-width:110px}
+#cap-app thead th:nth-child(8){min-width:80px}
+#cap-app td .clip{display:block; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#cap-app .b-rdap{background:#FDE2A0; color:#6B4E00; margin-left:6px; vertical-align:1px;}
+#cap-app tbody tr.row{cursor:pointer;}
+#cap-app tbody tr.row:focus{outline:2px solid var(--blue2); outline-offset:-2px;}
+#cap-app .newcols-note{font-size:11.5px; color:#6B4E00; background:#FFF6DD; border:1px solid #F3DFA6; border-radius:7px; padding:4px 9px;}
+#cap-app .vista-ctl{background:rgba(255,255,255,.96); border:1px solid var(--border); border-radius:9px; padding:7px 8px; box-shadow:var(--shadow);}
+#cap-app .vista-ctl .vt{font-family:var(--font-display); font-weight:600; font-size:11px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin:0 2px 5px;}
+#cap-app .vista-ctl .seg{display:flex; background:var(--border2); border-radius:7px; padding:2px; gap:2px;}
+#cap-app .vista-ctl button{font-family:var(--font-display); font-weight:600; font-size:12.5px; border:0; background:transparent; color:var(--blue); padding:5px 10px; border-radius:6px; cursor:pointer;}
+#cap-app .vista-ctl button.on{background:var(--navy); color:#fff;}
+#cap-app .vista-ctl button:not(.on):hover{background:#fff;}
+#cap-app .det-ov{position:fixed; inset:0; background:rgba(14,30,48,.45); z-index:2000; display:flex; align-items:flex-start; justify-content:center; padding:32px 16px; overflow:auto;}
+#cap-app .det-ov[hidden]{display:none}
+#cap-app .det-card{background:#fff; border-radius:14px; max-width:860px; width:100%; box-shadow:0 18px 50px rgba(0,0,0,.3); overflow:hidden;}
+#cap-app .det-head{display:flex; align-items:flex-start; gap:12px; padding:16px 20px; border-bottom:1px solid var(--border2); background:var(--navy); color:#fff;}
+#cap-app .det-head h3{margin:0; font-size:18px; line-height:1.2;}
+#cap-app .det-head .sub{font-size:12px; opacity:.85; margin-top:3px;}
+#cap-app .det-head .x{margin-left:auto; background:transparent; border:0; color:#fff; font-size:24px; line-height:1; cursor:pointer; padding:0 4px; opacity:.85;}
+#cap-app .det-head .x:hover{opacity:1}
+#cap-app .det-body{padding:6px 20px 20px;}
+#cap-app .det-grp{margin-top:14px;}
+#cap-app .det-grp h4{margin:0 0 6px; font-family:var(--font-display); font-size:12.5px; letter-spacing:.8px; text-transform:uppercase; color:var(--blue);}
+#cap-app .det-grp.rdap h4{color:#7A5A00;}
+#cap-app .det-grp dl{margin:0; display:grid; grid-template-columns:minmax(170px,32%) 1fr; border:1px solid var(--border2); border-radius:9px; overflow:hidden;}
+#cap-app .det-grp.rdap dl{border-color:#F3DFA6; background:#FFFBF0;}
+#cap-app .det-grp dt,#cap-app .det-grp dd{margin:0; padding:7px 11px; border-bottom:1px solid var(--border2); font-size:12.8px;}
+#cap-app .det-grp dt{color:var(--muted); font-weight:600; background:rgba(0,0,0,.02);}
+#cap-app .det-grp dl > :nth-last-child(-n+2){border-bottom:0;}
+#cap-app .det-nota{margin-top:14px; font-size:12px; color:var(--muted); background:var(--bg); border-radius:8px; padding:9px 11px;}
+@container cap (max-width:620px){
+#cap-app .det-grp dl{grid-template-columns:1fr;}
+#cap-app .det-grp dt{border-bottom:0; padding-bottom:0; background:none;}
+}
+#cap-app .cap-pie{max-width:1360px; margin:0 auto; padding:6px 24px 30px; color:var(--muted); font-size:11.5px;
+  display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+#cap-app .cap-pie b{color:var(--blue); font-family:var(--font-display); font-weight:600;}
+#cap-app .ic{width:1.05em; height:1.05em; flex:none; vertical-align:-2px;}
+#cap-app .brk .name{display:flex; align-items:center; gap:8px;}
+#cap-app .brk .name .ic{color:var(--blue2); width:16px; height:16px;}
+#cap-app .chip .ic{width:14px; height:14px; margin-right:6px;}
+#cap-app .td-cat{display:flex; align-items:center; gap:8px;}
+#cap-app .td-cat .ic{color:var(--blue2); width:16px; height:16px;}
+#cap-app .badge .ic{width:12px; height:12px; margin-right:4px; vertical-align:-2px;}
+#cap-app .kpi .khead{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
+#cap-app .kpi .kic{width:22px; height:22px; color:var(--blue); opacity:.5; flex:none; margin-top:2px;}
+#cap-app .totals{margin-top:16px;}
+#cap-app .totals-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; padding:16px;}
+#cap-app .scope-card{border:1px solid var(--border); border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column;}
+#cap-app .scope-card .sc-head{padding:11px 14px; border-bottom:1px solid var(--border2); display:flex; align-items:center; gap:9px;}
+#cap-app .scope-card .sc-flag{width:9px; height:20px; border-radius:3px; flex:none;}
+#cap-app .scope-card.nac .sc-flag{background:var(--flag-blue)}
+#cap-app .scope-card.dep .sc-flag{background:var(--yellow)}
+#cap-app .scope-card.mun .sc-flag{background:var(--red)}
+#cap-app .scope-card .tag{font-family:var(--font-display); font-weight:700; font-size:11.5px; letter-spacing:1.2px; text-transform:uppercase; color:var(--navy);}
+#cap-app .scope-card .sc-name{margin-left:auto; font-family:var(--font-display); font-weight:600; color:var(--blue); font-size:13.5px; text-align:right; max-width:55%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#cap-app .ctr-grid{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border2); flex:1;}
+#cap-app .ctr{background:#fff; padding:12px 13px; display:flex; gap:10px; align-items:center;}
+#cap-app .ctr .ic{width:20px; height:20px; color:var(--blue2); flex:none;}
+#cap-app .ctr .cnum{font-family:var(--font-display); font-weight:700; font-size:21px; color:var(--navy); line-height:1;}
+#cap-app .ctr .clbl{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-top:3px;}
+#cap-app .sc-empty{padding:30px 16px; text-align:center; color:var(--muted); font-size:12.5px; display:flex; flex-direction:column; align-items:center; gap:8px; flex:1; justify-content:center;}
+#cap-app .sc-empty .ic{width:26px; height:26px; color:var(--border); opacity:1;}
+#cap-app .scope-card.off{background:#FBFCFE;}
+@container cap (max-width:980px){
+#cap-app .totals-grid{grid-template-columns:1fr}
+}
+@container cap (max-width:980px){
+#cap-app .kpis{grid-template-columns:repeat(2,1fr)}
+#cap-app .grid{grid-template-columns:1fr}
+#cap-app #cap-map{height:440px}
+#cap-app .top .titles{border-left:0; padding-left:0}
+}
+@media (prefers-reduced-motion: reduce){
+#cap-app *{transition:none !important}
+}
+/* Neutraliza estilos del portal con el mismo nombre (select, th, table, .chip, .badge, .seg) */
+#cap-app .field select{font-weight:400}
+#cap-app :where(.panel) svg{width:revert;height:revert;display:revert;overflow:revert}
+#cap-app table{font-variant-numeric:normal}
+#cap-app th{text-transform:none;border-bottom:0}
+#cap-app .chip{align-items:normal;gap:0;font:inherit;font-size:12.5px;background:none;color:inherit;border:0;border-bottom:1px dashed var(--border2);border-radius:0;cursor:default}
+#cap-app .chip:last-child{border-bottom:0}
+#cap-app .badge{font-family:inherit}
+#cap-app .vista-ctl .seg{flex-wrap:nowrap;max-width:none}
+#cap-app .vista-ctl button{box-shadow:none;flex:0 1 auto}
+@media print{
+  #cap-app{box-shadow:none}
+  #cap-app .det-ov{display:none !important}
+}
 </style>
 
 <!-- ============ Identidad institucional UNGRD (tomada de index.html) ============ -->
@@ -279,7 +600,6 @@ header.top{border-bottom:3px solid var(--azul);padding-bottom:10px;margin-bottom
   .pane[hidden]{display:none !important}
   .card,.graf,section,.panel,#consolidada,.lluvia-svg{break-inside:avoid;box-shadow:none !important}
   #mapaL{height:440px !important}
-  #pane-wfs iframe,#pane-capdash iframe{height:1150px !important;min-height:0 !important;box-shadow:none !important}
   a{color:inherit !important;text-decoration:none !important}
   @page{size:A4;margin:1.2cm 1.2cm 1.4cm}
   #print-header .ph-top{display:flex;align-items:center;gap:14px}
@@ -350,10 +670,8 @@ header.top{border-bottom:3px solid var(--azul);padding-bottom:10px;margin-bottom
 /* Gráfica consolidada oct–may */
 #consolidada{position:relative}
 #consolidada svg{width:100%;height:auto;display:block;overflow:visible}
-/* Módulos embebidos (WFS, Capacidades) */
-#pane-wfs,#pane-capdash{min-width:0;margin-top:10px}
-#pane-wfs .wfsbar,#pane-capdash .wfsbar{font-size:13px;color:var(--ink-2);margin:0 0 8px}
-#pane-wfs iframe,#pane-capdash iframe{width:100%;height:84vh;min-height:780px;border:0;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);display:block}
+/* Pestañas a ancho completo, módulos nativos: WFS y Capacidades */
+#pane-wfs,#pane-cap{min-width:0;margin-top:10px}
 /* Ayuda: manuales, videos y créditos */
 #pane-ayuda{min-width:0;margin-top:10px;max-width:1000px}
 #pane-ayuda .ayuda-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -425,7 +743,6 @@ header.top{border-bottom:3px solid var(--azul);padding-bottom:10px;margin-bottom
         <div class="seg selModo" id="selModoL" role="group" aria-label="Representación del mapa VIIRS" hidden></div>
         <div class="lluf" id="ptCtl" hidden></div>
         <div class="puntosctl lluf" id="puntosCtl" hidden></div>
-        <div class="orgleg" id="orgleg" hidden></div>
         <div class="seg" id="selRepr" role="group" aria-label="Representación del mapa" style="margin-top:10px">
           <button data-v="coro" aria-pressed="true">Coropleta</button>
           <button data-v="simbolos" aria-pressed="false">Símbolos</button>
@@ -566,47 +883,230 @@ header.top{border-bottom:3px solid var(--azul);padding-bottom:10px;margin-bottom
       <section class="card sec notas" id="lluNotas"></section>
       </div>
 
-      <div class="pane" id="pane-cap" role="tabpanel" aria-labelledby="tab-cap" hidden>
-      <div class="aviso cap" id="capAviso"></div>
-      <div class="kpis" id="capKpis"></div>
-      <section class="card sec" id="capBrecha">
-        <h3>Frecuencia de incendios frente a capacidades registradas</h3>
-        <p class="desc" id="capBrechaDesc"></p>
-        <div class="tscroll"><table id="tablaBrecha"></table></div>
-      </section>
-      <section class="card sec" id="capInv">
-        <h3 id="capInvTit">Inventario reportado</h3>
-        <p class="desc" id="capInvDesc"></p>
-        <div class="tscroll"><table class="inv" id="tablaInv"></table></div>
-        <button class="linkbtn mas" id="capInvMas" hidden></button>
-      </section>
-      <div class="twocol">
-        <section class="card sec">
-          <h3>Recursos por categoría</h3>
-          <p class="desc">Las cantidades solo se suman cuando tienen la misma unidad de medida.</p>
-          <div class="tscroll"><table id="tablaCat"></table></div>
-        </section>
-        <section class="card sec">
-          <h3 id="capUniTit">Unidades que reportan</h3>
-          <p class="desc" id="capUniDesc"></p>
-          <div class="tscroll"><table id="tablaUni"></table></div>
-        </section>
-      </div>
-      <section class="card sec notas" id="capNotas"></section>
-      </div>
-
       <div class="pane" id="pane-estr" role="tabpanel" aria-labelledby="tab-estr" hidden></div>
     </main>
   </div>
 
   <section class="pane" id="pane-wfs" hidden>
-    <p class="wfsbar">Desarrollo satelital <b>OroraTech WFS</b> embebido: detecciones diarias de incendios (octubre a mayo), con mapa nacional/departamental/municipal y gráficas por mes. Interactúe dentro del recuadro.</p>
-    <iframe id="wfsFrame" title="Frecuencia de incendios WFS" data-src="wfs.html?embed=1"></iframe>
+    <p class="wfsbar">Desarrollo satelital <b>OroraTech WFS</b>: detecciones diarias de incendios (octubre a mayo), con mapa nacional/departamental/municipal y gráficas por mes.</p>
+    <div id="wfs-app">
+<div class="wfs-main">
+  <section id="wfs-mapa-wrap" aria-label="Mapa"><div id="wfs-mapa"></div></section>
+
+  <section id="wfs-panel" aria-label="Gráficas">
+    <div class="barra">
+      <nav id="wfs-miga" aria-label="Nivel de consulta"></nav>
+      <span id="wfs-total"></span>
+    </div>
+
+    <div class="controles">
+      <div class="fila-ctl">
+        <div class="izq">
+          <div class="grupo" id="wfs-anios" role="group" aria-label="Series"></div>
+          <div class="grupo">
+            <button class="link" id="wfs-todos">Todos</button>
+            <button class="link" id="wfs-ninguno">Ninguno</button>
+          </div>
+        </div>
+        <div class="grupo" role="group" aria-label="Nivel de confianza">
+          <span>Confianza</span>
+          <span id="wfs-confs" class="grupo"></span>
+        </div>
+      </div>
+      <div class="fila-ctl">
+        <div class="izq">
+          <div class="grupo">
+            <span>Vista</span>
+            <div class="seg" id="wfs-registro">
+              <button data-v="diario" aria-pressed="false">Registro diario</button>
+              <button data-v="acumulado" aria-pressed="true">Registro acumulado</button>
+            </div>
+          </div>
+          <div class="grupo">
+            <span>Agrupar por</span>
+            <div class="seg" id="wfs-modo">
+              <button data-v="cal" aria-pressed="true">Año calendario</button>
+              <button data-v="tem" aria-pressed="false">Temporada oct–may</button>
+            </div>
+          </div>
+          <div class="grupo">
+            <span>Eje vertical</span>
+            <div class="seg" id="wfs-escala">
+              <button data-v="ind" aria-pressed="true">Por gráfica</button>
+              <button data-v="com" aria-pressed="false">Común</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="wfs-graficas"></div>
+
+    <article class="graf" id="wfs-g-consolidada">
+      <h3><span>Consolidado de la temporada · octubre a mayo</span><small></small></h3>
+      <p class="desc">Una línea por <b>temporada</b> (octubre de un año a mayo del siguiente), en un eje continuo. Cambie entre registro diario y acumulado con el filtro <b>Vista</b>. Haga clic en la leyenda para mostrar u ocultar temporadas. La línea punteada es el promedio de las temporadas. La temporada en curso aparece a medida que llegan datos.</p>
+      <div class="grupo" style="margin-bottom:6px">
+        <button class="link" id="wfs-tempTodos">Ver todas</button>
+        <button class="link" id="wfs-tempNinguno">Ver ninguna</button>
+      </div>
+      <div class="lienzo"><canvas aria-label="Incendios consolidados de octubre a mayo"></canvas></div>
+      <div id="wfs-consol-leg" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+    </article>
+
+    <section id="wfs-complementarias" aria-label="Análisis complementario">
+      <h2>Distribución espacial y estacional</h2>
+      <p id="wfs-comp-nota"></p>
+      <div class="fila2" id="wfs-fila2">
+        <article class="graf" id="wfs-g-top">
+          <h3><span id="wfs-top-tit"></span></h3>
+          <p class="desc" id="wfs-top-desc"></p>
+          <div class="lienzo"><canvas aria-label="Ranking por detecciones"></canvas></div>
+        </article>
+        <article class="graf" id="wfs-g-mes">
+          <h3><span>Distribución histórica por mes</span><small id="wfs-mes-sub"></small></h3>
+          <p class="desc">Señala las ventanas en que conviene concentrar recursos de prevención y respuesta. El mes con más detecciones se resalta.</p>
+          <div class="lienzo"><canvas aria-label="Detecciones por mes del año"></canvas></div>
+        </article>
+      </div>
+      <article class="graf" id="wfs-g-estac">
+        <h3><span id="wfs-estac-tit"></span></h3>
+        <p class="desc" id="wfs-estac-desc"></p>
+        <div id="wfs-estac"></div>
+        <div id="wfs-estac-ley"><span>0</span><span class="barra-c"></span><span id="wfs-estac-max"></span><span>detecciones</span></div>
+      </article>
+    </section>
+  </section>
+</div>
+<div class="wfs-pie">
+  <div>Conteo por fecha de primera adquisición (<code>oldest_acquisition</code>) en hora de Colombia (UTC−5). Confianza según el campo <code>confidence</code> (0,0 a 1,0). UNGRD – Subdirección para el Conocimiento del Riesgo.</div>
+  <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--linea)">
+    <b>Fuentes y créditos:</b> Datos: OroraTech WildFire Solution (WFS) · Límites: DIVIPOLA - DANE.
+    Desarrollado con Python, Streamlit, Folium/Leaflet, GeoPandas, Shapely, Pandas, Altair, Matplotlib y ReportLab. Mapas base: OpenStreetMap · CARTO.
+  </div>
+</div>
+<div id="wfs-cargando" role="status"><div><h2>Cargando datos</h2><p id="wfs-msg">Leyendo incendios.parquet…</p></div></div>
+    </div>
   </section>
 
-  <section class="pane" id="pane-capdash" hidden>
-    <p class="wfsbar"><b>Matriz Nacional de Capacidades para la Atención de Incendios · SNGRD</b>. Capacidades reportadas por las entidades (DCC, Ejército Nacional, Policía Nacional - PONALSAR); filtre por departamento, municipio y categoría. Interactúe dentro del recuadro.</p>
-    <iframe id="capFrame" title="Capacidades de respuesta · SNGRD" data-src="capacidades_sngrd.html?embed=1"></iframe>
+  <section class="pane" id="pane-cap" role="tabpanel" aria-labelledby="tab-cap" hidden>
+    <p class="wfsbar"><b>Matriz Nacional de Capacidades para la Atención de Incendios · SNGRD</b>. Capacidades reportadas por las entidades (DCC, Ejército Nacional, Policía Nacional - PONALSAR); filtre por departamento, municipio y categoría.</p>
+    <div id="cap-app">
+<div class="wrap">
+  <!-- KPIs -->
+  <section class="kpis" id="cap-kpis"></section>
+
+  <!-- Main grid -->
+  <div class="grid">
+    <section class="panel">
+      <div class="ph">
+        <h2 id="cap-map-title">Cobertura territorial de capacidades</h2>
+        <div class="map-tools">
+          <button class="btn" id="cap-backBtn" disabled>← Vista nacional</button>
+        </div>
+      </div>
+      <div id="cap-map"></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><h2>Consulta</h2><span class="hint" id="cap-scopeHint"></span></div>
+      <div class="pb">
+        <div class="filters">
+          <div class="field">
+            <label for="cap-fDep">Departamento</label>
+            <select id="cap-fDep"><option value="">Todos los departamentos</option></select>
+          </div>
+          <div class="field">
+            <label for="cap-fMun">Municipio</label>
+            <select id="cap-fMun" disabled><option value="">Todos los municipios</option></select>
+          </div>
+          <div class="field">
+            <label for="cap-fCat">Categoría de capacidad</label>
+            <select id="cap-fCat"><option value="">Todas las categorías</option></select>
+          </div>
+          <div class="field">
+            <label for="cap-fOrg">Origen del registro</label>
+            <select id="cap-fOrg">
+              <option value="">Todos los registros</option>
+              <option value="E">Matrices por entidad</option>
+              <option value="U">Matriz unificada · Programa RDAP</option>
+            </select>
+          </div>
+          <button class="btn reset" id="cap-resetBtn">Restablecer</button>
+        </div>
+
+        <div style="height:1px;background:var(--border2);margin:16px 0"></div>
+
+        <div class="ph" style="padding:0 0 10px;border:0"><h2 style="font-size:14px">Capacidades por categoría</h2></div>
+        <div class="brk" id="cap-brkCat"></div>
+
+        <div class="subgrid" style="margin-top:18px">
+          <div class="mini"><h3>Estado operativo</h3><div id="cap-brkEstado"></div></div>
+          <div class="mini"><h3>Nivel de capacidad</h3><div id="cap-brkNivel"></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Totales por ámbito -->
+  <section class="panel totals">
+    <div class="ph">
+      <h2>Totales por ámbito</h2>
+      <span class="hint" id="cap-totalsHint">Se actualizan con el filtro aplicado</span>
+    </div>
+    <div class="totals-grid" id="cap-totalsGrid"></div>
+  </section>
+
+  <!-- Table -->
+  <section class="panel tablewrap">
+    <div class="ph">
+      <div class="tbar" style="width:100%">
+        <h2 id="cap-tblTitle">Detalle de capacidades</h2>
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="cap-fSearch" type="text" placeholder="Buscar entidad, recurso, descripción, RDAP o evento…">
+        </div>
+        <span class="newcols-note">Columnas en ámbar: atributos nuevos de la matriz unificada (Programa RDAP) · Clic en una fila para ver todos sus atributos</span>
+        <span class="count-note" id="cap-tblCount"></span>
+      </div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr>
+          <th>Entidad</th><th>Municipio</th><th>Categoría</th><th>Tipo de recurso</th>
+          <th>Cant.</th><th>Estado</th><th>Disponibilidad</th><th>Nivel</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Fuente de financiación</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Evento de origen</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">ID registro RDAP</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Fecha correo donación</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Entidad beneficiaria original</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Tipo de ayuda humanitaria</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Descripción del lote RDAP</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Presupuesto (US$)</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Estado de recepción</th>
+          <th class="th-new" title="Atributo nuevo de la matriz unificada">Articulación sala de crisis</th>
+        </tr></thead>
+        <tbody id="cap-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Panel de detalle de un registro (todos sus atributos) -->
+<div class="det-ov" id="cap-detOv" hidden>
+  <div class="det-card" role="dialog" aria-modal="true" aria-labelledby="cap-detTit">
+    <div class="det-head">
+      <div><h3 id="cap-detTit"></h3><div class="sub" id="cap-detSub"></div></div>
+      <button class="x" id="cap-detX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="det-body" id="cap-detBody"></div>
+  </div>
+</div>
+
+<div class="cap-pie">
+  <span>Fuente: Matriz Nacional de Capacidades para la Atención de Incendios — SNGRD (matrices reportadas por las entidades) y Matriz Unificada de Capacidades RDAP v1 (2026-11-09; Programa RDAP, USAID/BHA) · Territorio: DIVIPOLA (DANE).</span>
+  <span>Elaboró: <b>Jorge A. Alpala — Soluciones Geomáticas Colombia</b> · SCR–UNGRD</span>
+</div>
+    </div>
   </section>
 
   <!-- ============ Ayuda: manuales, videos y créditos ============ -->
@@ -665,6 +1165,7 @@ header.top{border-bottom:3px solid var(--azul);padding-bottom:10px;margin-bottom
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="estrategias.js"></script>
@@ -864,13 +1365,12 @@ function pestanas() {
     nav.appendChild(b);
   });
   for (const [k] of TABS) document.getElementById("pane-" + k).hidden = st.tab !== k;
-  const fullFrame = st.tab === "wfs" || st.tab === "cap" || st.tab === "ayuda";   // pestañas a ancho completo (iframe o contenido estático). «estr» usa el mapa compartido.
+  const fullFrame = st.tab === "wfs" || st.tab === "cap" || st.tab === "ayuda";   // pestañas a ancho completo (WFS y Capacidades, módulos nativos; Ayuda). «estr» usa el mapa compartido.
   document.querySelector(".layout").hidden = fullFrame;     // oculta mapa + panel D3
   // En VIIRS el selector de territorio (departamentos/áreas) vive dentro del mapa; el selector del
   // encabezado solo aplica a Área quemada y Lluvia.
   document.getElementById("selDepto").hidden = fullFrame || st.tab === "frec";
   document.getElementById("btnPDF").hidden = st.tab === "ayuda";   // el reporte PDF no aplica en Ayuda
-  document.getElementById("pane-capdash").hidden = st.tab !== "cap";
   document.getElementById("filtroCob").hidden = st.tab !== "frec" && st.tab !== "lluvia";
   document.getElementById("selEscalaMapa").hidden = st.tab !== "frec";
   document.getElementById("selRepr").hidden = st.tab !== "area";   // VIIRS usa el control de modos del mapa Leaflet
@@ -882,8 +1382,10 @@ function pestanas() {
   if (st.tab !== "estr") estrLeft.innerHTML = "";
   document.getElementById("subtitulo").textContent = SUBT[st.tab];
   // Carga diferida con cache-busting: cada recarga de la página trae la versión fresca del iframe
-  if (st.tab === "wfs") { const fr = document.getElementById("wfsFrame"); if (fr && !fr.src) fr.src = fr.dataset.src + "&_=" + Date.now(); }
-  if (st.tab === "cap") { const fr = document.getElementById("capFrame"); if (fr && !fr.src) fr.src = fr.dataset.src + "&_=" + Date.now(); }
+  // WFS (módulo nativo): carga sus datos la primera vez que se abre la pestaña
+  if (st.tab === "wfs") { if (window.WFS_INICIAR) window.WFS_INICIAR(); else window.WFS_PEDIDO = true; }
+  // Capacidades (módulo nativo): construye el tablero la primera vez que se abre la pestaña
+  if (st.tab === "cap") { if (window.CAP_INICIAR) window.CAP_INICIAR(); else window.CAP_PEDIDO = true; }
 }
 const nomDepto = c => { const f = GEO_DEP.features.find(x => x.properties.DPTO_CCDGO === c);
   return titulo(DATOS.deptos[c]?.nombre || (f ? f.properties.DPTO_CNMBR : c)); };
@@ -989,10 +1491,9 @@ function elegirMpio(cod) {
   else if (st.tab === "area") { mapbiomas(); rankingHa(); }
   else if (st.tab === "lluvia") lluvia();
   else if (st.tab === "estr") renderEstr();
-  else capacidades();
 }
 function elegir(cod) {
-  st.dpto = cod; st.hi = null; st.mpio = null; st.invTodo = false;
+  st.dpto = cod; st.hi = null; st.mpio = null;
   document.getElementById("selDepto").value = cod;
   todo();
 }
@@ -1062,7 +1563,6 @@ function mapa() {
     g.append("path").datum(GEO_DEP.features.find(f => f.properties.DPTO_CCDGO === st.dpto))
       .attr("d", pathGen).attr("fill","none").attr("stroke", css("--ink")).attr("stroke-width", 1.5);
   }
-  if (st.tab === "cap") puntosCapacidad(svg);
   if (simbolos) {
     const feats = st.dpto === NAL ? GEO_DEP.features.filter(f => f.properties.DPTO_CCDGO !== "88") : GEO_MUN.features.filter(f => f.properties.DPTO_CCDGO === st.dpto);
     const codOf = f => st.dpto === NAL ? f.properties.DPTO_CCDGO : f.properties.MPIO_CCNCT;
@@ -1100,7 +1600,6 @@ function mapa() {
   }
   svg.on("mousemove.pt", null).on("mouseleave.pt", null);
   if (modoPuntos) dibujarPuntos(svg); else puntosCtl();
-  document.getElementById("orgleg").hidden = st.tab !== "cap" || !DATOS.capacidades;
   if (modoPuntos) { leg.innerHTML = ""; return; }   // con puntos: fondo neutro, la leyenda la pone puntosCtl
   if (capa.leyenda) { leg.innerHTML = capa.leyenda(); return; }   // leyenda propia (lluvia: café→azul)
   // leyenda por clases
@@ -1847,167 +2346,8 @@ function notasArea() {
     <li>La relación hectáreas por punto describe el tipo de fuego de cada territorio; no es un factor para convertir puntos en hectáreas.</li></ul>`;
 }
 
-// ---------- pestaña Capacidades ----------
-const CAP = DATOS.capacidades;
-const colOrg = i => css(["--o1", "--o2", "--o3", "--o4"][i % 4]);
-const UNI = { "Unidades": "unidades", "Personas": "personas", "Vehículos": "vehículos", "Galones": "galones", "Otro": "sin unidad", "": "sin unidad" };
-const uniTxt = u => UNI[u] ?? u;
+// escape HTML (lo usan el informe, Estrategias y otras pestañas)
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const centros = {};
-function centroMun(cod) {
-  if (!(cod in centros)) { const f = GEO_MUN.features.find(x => x.properties.MPIO_CCNCT === cod); centros[cod] = f ? d3.geoCentroid(f) : null; }
-  return centros[cod];
-}
-function regsDe(dpto, mpio) {
-  if (!CAP) return [];
-  return CAP.registros.filter(r => (dpto === NAL || r.d === dpto) && (!mpio || r.m === mpio));
-}
-const suma = (regs, un) => d3.sum(regs.filter(r => r.un === un), r => r.q || 0);
-
-function puntosCapacidad(svg) {
-  const box = document.getElementById("orgleg");
-  if (!CAP) { box.innerHTML = ""; return; }
-  const regs = regsDe(st.dpto);
-  const grupos = d3.groups(regs, r => { const p = r.lon != null ? [r.lon, r.lat] : centroMun(r.m); return p ? `${r.o}|${p[0].toFixed(2)}|${p[1].toFixed(2)}` : ""; })
-    .filter(([k]) => k);
-  const esc2 = st.dpto === NAL ? 1.3 : 1.9;
-  grupos.sort((a, b) => b[1].length - a[1].length);
-  const g = svg.append("g");
-  for (const [k, v] of grupos) {
-    const [o, lo, la] = k.split("|"), xy = proj([+lo, +la]); if (!xy) continue;
-    const mpios = [...new Set(v.map(r => MUN_NOM[r.m] || r.m))].join(", ");
-    const unid = [...new Set(v.map(r => r.u))].join(", ");
-    g.append("circle").attr("class", "capdot").attr("cx", xy[0]).attr("cy", xy[1])
-      .attr("r", 2.6 + Math.sqrt(v.length) * esc2).attr("fill", colOrg(+o))
-      .on("click", () => st.dpto === NAL ? elegir(v[0].d) : elegirMpio(v[0].m))
-      .append("title").text(`${CAP.organizaciones[+o]} · ${unid}\n${mpios}: ${v.length} registro${v.length > 1 ? "s" : ""}`);
-  }
-  const orgs = [...new Set(regsDe(NAL).map(r => r.o))];
-  box.innerHTML = `<span class="tit">Bases con capacidades (tamaño = n.º de registros)</span>` +
-    orgs.map(o => `<span><i style="background:${colOrg(o)}"></i>${CAP.organizaciones[o]}</span>`).join("");
-}
-
-function capacidades() {
-  const av = document.getElementById("capAviso");
-  if (!CAP) {
-    av.innerHTML = `<b>Sin datos:</b> <span>corra <code>python c01_capacidades.py</code> y luego <code>python p04_construir_app_v1.py</code>.</span>`;
-    ["capKpis", "tablaBrecha", "tablaInv", "tablaCat", "tablaUni"].forEach(id => document.getElementById(id).innerHTML = "");
-    return;
-  }
-  const orgs = CAP.organizaciones;
-  av.innerHTML = `<b>Información parcial.</b> <span>Incluye solo lo reportado por ${orgs.join(", ").replace(/, ([^,]*)$/, " y $1")}` +
-    `${CAP.fecha_reporte ? ` (a ${fechaTxt(CAP.fecha_reporte)})` : ""}. Faltan, entre otros, cuerpos de bomberos, corporaciones autónomas regionales, Fuerza Aérea y consejos territoriales de gestión del riesgo. ` +
-    `Un departamento sin registros no significa que no tenga capacidad.</span>`;
-  const todos = regsDe(NAL), regsD = regsDe(st.dpto), regs = regsDe(st.dpto, st.mpio);
-  const lugar = st.mpio ? (MUN_NOM[st.mpio] || st.mpio) : (st.dpto === NAL ? "Colombia" : nomDepto(st.dpto));
-
-  // KPIs
-  const nOrg = new Set(regs.map(r => r.o)).size, nUni = new Set(regs.map(r => r.o + "|" + r.u)).size;
-  const nMun = new Set(regs.map(r => r.m)).size, nDep = new Set(regs.map(r => r.d)).size;
-  const totMunD = st.dpto === NAL ? GEO_MUN.features.length : GEO_MUN.features.filter(f => f.properties.DPTO_CCDGO === st.dpto).length;
-  const items = [
-    ["Registros de capacidad", fmt(regs.length), regs.length ? `${nUni} unidad${nUni === 1 ? "" : "es"} de ${nOrg} institución${nOrg === 1 ? "" : "es"}` : "sin reportes"],
-    [st.mpio ? "Municipio" : "Municipios con base", st.mpio ? (regs.length ? "Con base" : "Sin base") : fmt(nMun),
-      st.mpio ? lugar : `de ${fmt(totMunD)}${st.dpto === NAL ? ` · ${nDep} departamentos` : ""}`],
-    ["Personal", fmt(suma(regs, "Personas")), "personas en registros con esa unidad"],
-    ["Vehículos", fmt(suma(regs, "Vehículos")), "en registros con esa unidad"],
-  ];
-  document.getElementById("capKpis").innerHTML = items.map(([l, v, t]) =>
-    `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${t}</div></div>`).join("");
-
-  // contexto de frecuencia del departamento
-  const MB = DATOS.mapbiomas, nA = MB ? MB.anios.length : 1;
-  const filas = GEO_DEP.features.map(f => {
-    const c = f.properties.DPTO_CCDGO, rr = todos.filter(r => r.d === c);
-    return { c, nom: titulo(f.properties.DPTO_CNMBR), pts: DATOS.deptos[c]?.resumen?.firms_puntos?.prom_anual || 0,
-      ha: MB && MB.datos[c] ? d3.sum(MB.datos[c].ha, r => d3.sum(r)) / nA : 0, n: rr.length,
-      org: new Set(rr.map(r => r.o)).size, per: suma(rr, "Personas"), veh: suma(rr, "Vehículos") };
-  }).sort((a, b) => b.pts - a.pts);
-  const tercio = Math.ceil(filas.length / 3);
-  const conReg = filas.filter(f => f.n > 0).map(f => f.n).sort((a, b) => a - b);
-  const mediana = conReg.length ? conReg[Math.floor((conReg.length - 1) / 2)] : 0;
-  filas.forEach((f, i) => { f.pos = i + 1; f.senal = i < tercio ? (f.n === 0 ? 1 : (f.n <= mediana ? 2 : 0)) : 0; });
-  const dsub = document.getElementById("dsub");
-  if (st.dpto === NAL) dsub.textContent = `${fmt(todos.length)} registros en ${new Set(todos.map(r => r.d)).size} de ${GEO_DEP.features.length} departamentos · ${CAP.archivos.length} archivos`;
-  else { const f = filas.find(x => x.c === st.dpto);
-    dsub.textContent = `Puesto ${f.pos} de ${filas.length} en puntos de calor por año (${nf(f.pts, "firms_puntos")}) · ${fmt(regsD.length)} registros de capacidad`; }
-
-  // tabla de brecha (solo nacional)
-  document.getElementById("capBrecha").hidden = st.dpto !== NAL;
-  if (st.dpto === NAL) {
-    document.getElementById("capBrechaDesc").innerHTML = `Departamentos ordenados por puntos de calor por año. La señal marca los ${tercio} con más puntos que no tienen registros ` +
-      `(<span class="badge b1">Sin registros</span>) o que tienen ${mediana} o menos, la mediana de los departamentos con registros (<span class="badge b2">Pocos registros</span>). Toque un departamento para ver su inventario.`;
-    const mx = filas[0].pts || 1;
-    const tb = document.getElementById("tablaBrecha");
-    tb.innerHTML = `<thead><tr><th>#</th><th>Departamento</th><th class="num wbar">Puntos de calor / año</th><th class="num">Área quemada ha / año</th><th class="num">Registros</th><th class="num">Instituciones</th><th class="num">Personal</th><th class="num">Vehículos</th><th>Señal</th></tr></thead><tbody>` +
-      filas.map(f => `<tr class="clic" data-cod="${f.c}" tabindex="0"><td>${f.pos}</td><td>${f.nom}</td>` +
-        `<td class="num barcell"><i style="width:${(f.pts / mx * 55).toFixed(1)}%"></i><span>${nf(f.pts, "firms_puntos")}</span></td>` +
-        `<td class="num">${fmt(f.ha)}</td><td class="num">${f.n || '<span class="muted">0</span>'}</td><td class="num">${f.org || '<span class="muted">–</span>'}</td>` +
-        `<td class="num">${f.per ? fmt(f.per) : '<span class="muted">–</span>'}</td><td class="num">${f.veh ? fmt(f.veh) : '<span class="muted">–</span>'}</td>` +
-        `<td>${f.senal === 1 ? '<span class="badge b1">Sin registros</span>' : f.senal === 2 ? '<span class="badge b2">Pocos registros</span>' : ""}</td></tr>`).join("") + "</tbody>";
-    tb.querySelectorAll("tr.clic").forEach(tr => {
-      tr.onclick = () => elegir(tr.dataset.cod);
-      tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(tr.dataset.cod); } };
-    });
-  }
-
-  // inventario (departamento o municipio)
-  document.getElementById("capInv").hidden = st.dpto === NAL;
-  if (st.dpto !== NAL) {
-    document.getElementById("capInvTit").textContent = `Inventario reportado · ${lugar}`;
-    document.getElementById("capInvDesc").textContent = regs.length
-      ? "Los recursos iguales de una misma unidad y municipio se agrupan y se suman. " + (st.mpio ? "Toque de nuevo el municipio en el mapa para ver todo el departamento." : "Toque un punto o un municipio en el mapa para filtrar.")
-      : (st.mpio ? "Este municipio no tiene registros. Toque de nuevo el municipio para ver todo el departamento." : "Este departamento no tiene registros en los archivos recibidos.");
-    const clave = r => [r.m, r.o, r.u, r.c, r.t, r.un, r.di, r.al, r.sc].join("|");
-    const filasInv = d3.groups(regs, clave).map(([k, v]) => ({ ...v[0], q: v.some(r => r.q != null) ? d3.sum(v, r => r.q || 0) : null, nreg: v.length }))
-      .sort((a, b) => (MUN_NOM[a.m] || "").localeCompare(MUN_NOM[b.m] || "", "es") || a.c.localeCompare(b.c, "es") || (b.q || 0) - (a.q || 0));
-    const LIM = 15, ver = st.invTodo ? filasInv : filasInv.slice(0, LIM);
-    const recTxt = t => { t = String(t || ""); if (t === t.toUpperCase()) t = t.charAt(0) + t.slice(1).toLowerCase(); return t; };
-    document.getElementById("tablaInv").innerHTML = !filasInv.length ? "" :
-      `<thead><tr><th>Municipio</th><th>Unidad</th><th>Categoría</th><th>Recurso</th><th class="num">Cantidad</th><th>Disponibilidad</th><th title="Tiempo de alistamiento">Alistam.</th></tr></thead><tbody>` +
-      ver.map(r => `<tr><td>${MUN_NOM[r.m] || r.m}</td><td class="nw" title="${esc(orgs[r.o])}"><span class="oi" style="background:${colOrg(r.o)}"></span>${esc(r.u)}</td><td>${esc(r.c)}</td>` +
-        `<td class="rec">${esc(recTxt(r.t))}${r.nreg > 1 ? ` <span class="muted">· ${r.nreg} registros</span>` : ""}</td><td class="num">${r.q == null ? "–" : fmt(r.q, 1)} <span class="muted">${esc(uniTxt(r.un))}</span></td>` +
-        `<td>${esc(r.di) || '<span class="muted">sin dato</span>'}</td><td>${esc(r.al) || '<span class="muted">sin dato</span>'}</td></tr>`).join("") + "</tbody>";
-    const mas = document.getElementById("capInvMas");
-    mas.hidden = filasInv.length <= LIM;
-    mas.textContent = st.invTodo ? "Ver menos" : `Ver las ${filasInv.length} filas`;
-    mas.onclick = () => { st.invTodo = !st.invTodo; capacidades(); };
-  }
-
-  // recursos por categoría
-  const cats = d3.groups(regs, r => r.c).sort((a, b) => b[1].length - a[1].length);
-  document.getElementById("tablaCat").innerHTML = !cats.length ? `<tr><td class="muted">Sin registros.</td></tr>` :
-    `<thead><tr><th>Categoría</th><th class="num">Registros</th><th>Cantidad por unidad de medida</th></tr></thead><tbody>` +
-    cats.map(([c, v]) => `<tr><td>${esc(c)}</td><td class="num">${v.length}</td><td>` +
-      d3.groups(v, r => r.un).sort((a, b) => b[1].length - a[1].length)
-        .map(([u, w]) => `${fmt(d3.sum(w, r => r.q || 0), 1)} <span class="muted">${esc(uniTxt(u))}</span>`).join(" · ") + `</td></tr>`).join("") + "</tbody>";
-
-  // unidades: las del territorio y, en un departamento, las de alcance nacional con base en otro lugar
-  const fuera = st.dpto === NAL || st.mpio ? [] : todos.filter(r => r.d !== st.dpto && r.sc === "Nacional");
-  const uni = d3.groups(regs.concat(fuera), r => r.o + "|" + r.u + "|" + (r.d === st.dpto || st.dpto === NAL ? "" : r.d));
-  document.getElementById("capUniTit").textContent = st.dpto === NAL ? "Unidades que reportan" : "Unidades presentes y de apoyo nacional";
-  const regAlc = st.dpto === NAL || st.mpio ? 0 : todos.filter(r => r.d !== st.dpto && r.sc === "Regional").length;
-  document.getElementById("capUniDesc").textContent = st.dpto === NAL
-    ? "Cada unidad con sus registros, municipios con base y alcance operativo declarado."
-    : `Incluye unidades de alcance nacional con base en otro departamento. Otros ${regAlc} registros de alcance regional están en otros departamentos; falta que cada entidad indique qué departamentos cubre cada región.`;
-  document.getElementById("tablaUni").innerHTML = !uni.length ? `<tr><td class="muted">Sin registros.</td></tr>` :
-    `<thead><tr><th>Unidad</th><th>Base</th><th class="num">Registros</th><th>Alcance</th></tr></thead><tbody>` +
-    uni.sort((a, b) => b[1].length - a[1].length).map(([k, v]) => {
-      const [o, u, dOtro] = k.split("|"), mpios = [...new Set(v.map(r => r.m))];
-      const base = mpios.length > 2 ? `${mpios.length} municipios` : mpios.map(m => MUN_NOM[m] || m).join(", ");
-      return `<tr><td title="${esc(orgs[+o])}"><span class="oi" style="background:${colOrg(+o)}"></span>${esc(u)}</td>` +
-        `<td>${base}${dOtro ? ` <span class="muted">(${nomDepto(dOtro)})</span>` : ""}</td><td class="num">${v.length}</td>` +
-        `<td>${[...new Set(v.map(r => r.sc))].join(", ")}</td></tr>`; }).join("") + "</tbody>";
-
-  document.getElementById("capNotas").innerHTML = `<h3>Fuentes y reglas de cálculo</h3><ul>
-    <li><b>Fuente:</b> Matriz Nacional de Capacidades Incendios SNGRD. Archivos: ${CAP.archivos.map(esc).join("; ")}.</li>
-    <li><b>Ubicación:</b> el municipio escrito en el reporte (código DIVIPOLA asignado por nombre). En el mapa se usa la coordenada reportada si es válida y cae en el municipio; si no, el centro del municipio.</li>
-    <li><b>Cantidades:</b> las unidades de medida son distintas (personas, vehículos, unidades); solo se suman entre registros con la misma unidad. Los registros con unidad “Otro” se muestran como “sin unidad” y no se suman con los demás.</li>
-    <li><b>Alcance:</b> la base de una unidad regional o nacional no equivale a su área de cobertura.</li>
-    <li><b>Frecuencia de referencia:</b> puntos de calor VIIRS por año (toda la vegetación, 2014–2025) y área quemada MapBiomas por año (2014–2025).</li>
-    <li>Para agregar información: copie los nuevos archivos en la carpeta <code>capacidades</code> y corra <code>c01_capacidades.py</code> y <code>p04_construir_app_v1.py</code>.</li></ul>
-    <p style="margin:8px 0 0">Datos procesados ${fechaTxt(CAP.generado)}.</p>`;
-}
 
 // ================= Lluvia antecedente (portado de plantilla_app_v2.html) =================
 // ---------- Lluvia antecedente: el navegador calcula con el período de fechas que se elija ----------
@@ -2457,22 +2797,6 @@ function renderEstr() {
 
 // ---- Reporte PDF: informe ejecutivo nacional + detalle de la pantalla, con encabezado y pie institucionales ----
 
-// Carga (si hace falta) un iframe embebido y espera a que su interior quede listo, con tope de tiempo.
-function asegurarIframe(fr, ms) {
-  return new Promise(res => {
-    if (!fr) return res();
-    try { const b = fr.contentDocument && fr.contentDocument.body; if (b && b.children.length > 1) return res(); } catch (e) {}
-    let listo = false; const fin = () => { if (!listo) { listo = true; res(); } };
-    if (!fr.src) fr.src = fr.dataset.src + "&_=" + Date.now();
-    fr.addEventListener("load", () => setTimeout(fin, 900), { once: true });
-    setTimeout(fin, ms);
-  });
-}
-function kpisIframe(fr, extractor) {
-  try { const idoc = fr && fr.contentDocument; if (idoc && idoc.body) return extractor(idoc); } catch (e) {}
-  return null;
-}
-
 // Arma los bloques del resumen ejecutivo nacional a partir de los datos ya cargados.
 async function datosEjecutivos() {
   const met = st.met, uni = unidad(met), cobNom = (M.metricas[met] || {}).nombre || "–";
@@ -2545,25 +2869,28 @@ async function datosEjecutivos() {
     }
   } catch (e) {}
 
-  // 5) Capacidades (iframe) — los datos están embebidos en el tablero, se leen de forma fiable.
-  const capFr = document.getElementById("capFrame");
-  try { await asegurarIframe(capFr, 4000); } catch (e) {}
-
-  // 4) Frecuencia de incendios WFS — módulo aparte (OroraTech) con sus propios filtros y carga de datos.
+  // 4) Frecuencia de incendios WFS — pestaña con sus propios filtros y carga diferida de datos.
   // No se extrae una cifra en vivo para no arriesgar un número parcial en un documento oficial; se describe el módulo.
   bloques.push({ c: "s4", h: "Frecuencia de incendios WFS", sub: "Detecciones diarias OroraTech WildFire Solution · octubre a mayo",
     li: ["Detecciones satelitales diarias (OroraTech) por departamento y municipio, con coropletas, mapas de calor y rankings por temporada.",
       "Para las cifras exactas y el detalle interactivo, consulte la pestaña «Frecuencia de incendios WFS» del portal."] });
 
-  const cap = kpisIframe(capFr, idoc => {
-    const limpio = t => (t || "").replace(/\s+/g, " ").trim();
-    const ks = [...idoc.querySelectorAll("#kpis .kpi")].slice(0, 4).map(k => {
-      const num = limpio(k.querySelector(".num")?.textContent), lbl = limpio(k.querySelector(".lbl")?.textContent), foot = limpio(k.querySelector(".foot")?.textContent);
-      if (!num && !lbl) return limpio(k.innerText);
-      return `${lbl}: <b>${num}</b>${foot ? ` · ${foot}` : ""}`;
-    }).filter(Boolean);
-    return ks.length ? ks : null;
-  });
+  // 5) Capacidades: cifras nacionales calculadas con los registros (capacidades_app.json)
+  let cap = null;
+  try {
+    const R = window.CAP_DATOS ? await window.CAP_DATOS() : [];
+    if (R.length) {
+      const cnt = f => new Set(R.map(f).filter(Boolean)).size;
+      const porCat = {};
+      R.forEach(r => { porCat[r.cat] = (porCat[r.cat] || 0) + 1; });
+      const top = Object.entries(porCat).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([c, n]) => `${esc(c)} (${fmt(n)})`).join("; ");
+      cap = [
+        `Capacidades registradas: <b>${fmt(R.length)}</b>, reportadas por <b>${fmt(cnt(r => r.ent))}</b> entidades.`,
+        `Cobertura: <b>${fmt(cnt(r => (r.divipola || "").slice(0, 2)))}</b> departamentos y <b>${fmt(cnt(r => (r.divipola || "").length === 5 ? r.divipola : ""))}</b> municipios con registros.`,
+        `Categorías más reportadas: ${top}.`,
+      ];
+    }
+  } catch (e) {}
   bloques.push({ c: "s5", h: "Capacidades de respuesta", sub: "Matriz Nacional de Capacidades para la Atención de Incendios · SNGRD",
     li: cap || ["Inventario de capacidades (unidades, personal, vehículos y equipos) reportadas por las entidades del SNGRD. Abra la pestaña para el detalle por entidad y territorio."] });
 
@@ -2597,19 +2924,12 @@ async function imprimirReporte() {
     // Resumen ejecutivo nacional (automático)
     try { pintarResumen(await datosEjecutivos()); } catch (e) { document.getElementById("print-resumen").innerHTML = ""; }
 
-    // Expandir el iframe de la pestaña embebida para que entre más contenido en el PDF.
-    let restaurar = null;
-    if (embebida) {
-      const fr = document.querySelector(".pane:not([hidden]) iframe");
-      try { const h = fr.contentDocument.body.scrollHeight; if (h > 400) { const prev = fr.style.height; fr.style.height = Math.min(h, 2400) + "px"; restaurar = () => fr.style.height = prev; } } catch (e) {}
-    }
-
     // Nombre de archivo sugerido en el diálogo "Guardar como PDF".
     const tituloPrev = document.title;
     const fecha = new Date().toISOString().slice(0, 10);
     document.title = `Reporte UNGRD · Incendios y Capacidades SNGRD · ${fecha}`;
 
-    const limpiar = () => { if (restaurar) restaurar(); document.title = tituloPrev; window.removeEventListener("afterprint", limpiar); };
+    const limpiar = () => { document.title = tituloPrev; window.removeEventListener("afterprint", limpiar); };
     window.addEventListener("afterprint", limpiar);
     if (btn) { btn.disabled = false; btn.textContent = txtBtn; }
     generandoPDF = false;
@@ -2636,28 +2956,22 @@ function arreglarLeaflet(d) {
 // ---- Captura TODO el contenido de la vista actual (lo que se muestra en pantalla) con html2canvas ----
 async function capturarVista() {
   const opts = { useCORS: true, allowTaint: false, backgroundColor: "#ffffff", scale: 2, logging: false, imageTimeout: 20000, onclone: doc => arreglarLeaflet(doc) };
-  const embebida = st.tab === "wfs" || st.tab === "cap";
-  if (embebida) {
-    // El contenido está dentro de un iframe (mismo origen): se captura su cuerpo completo (mapa + paneles + gráficas + tablas).
-    const fr = document.querySelector(".pane:not([hidden]) iframe");
-    if (!fr) return null;
-    const idoc = fr.contentDocument, iwin = fr.contentWindow;
-    if (!idoc || !idoc.body) return null;
-    let h2c = iwin.html2canvas;
-    if (!h2c) {   // cargar html2canvas dentro del iframe
-      await new Promise((res, rej) => { const s = idoc.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload = res; s.onerror = rej; idoc.head.appendChild(s); });
-      h2c = iwin.html2canvas;
-    }
-    if (!h2c) return null;
-    // El WFS tiene un layout de alto fijo (html,body{height:100%}) con panel de scroll interno; su pie
-    // queda anclado al fondo del viewport y se solaparía con los paneles al capturar todo. Se suelta ese
-    // alto solo durante la captura (se restaura enseguida) para que el contenido fluya y el pie quede al final.
-    const cap = idoc.createElement("style");
-    cap.textContent = "html,body{height:auto !important;overflow:visible !important}main{min-height:0 !important}#panel{overflow:visible !important;height:auto !important}";
-    idoc.head.appendChild(cap);
+  if (st.tab === "wfs") {
+    // WFS (nativo): su layout tiene alto fijo con panel de scroll interno; se suelta durante la captura
+    // para que entren todas las gráficas, y se restaura enseguida.
+    const app = document.getElementById("wfs-app");
+    if (!app || !window.html2canvas) return null;
+    const cap = document.createElement("style");
+    cap.textContent = "#wfs-app .wfs-main{height:auto !important;min-height:0 !important}#wfs-app #wfs-panel{overflow:visible !important;height:auto !important}";
+    document.head.appendChild(cap);
     await new Promise(r => setTimeout(r, 180));
-    try { return await h2c(idoc.body, opts); }
+    try { return await window.html2canvas(app, opts); }
     finally { cap.remove(); }
+  }
+  if (st.tab === "cap") {
+    const app = document.getElementById("cap-app");
+    if (!app || !window.html2canvas) return null;
+    return await window.html2canvas(app, opts);
   }
   // Pestañas nativas (VIIRS, Área, Lluvia): todo el bloque de visualización actual.
   if (!window.html2canvas) return null;
@@ -2768,6 +3082,1559 @@ window.AS_CTX = { st, DATOS, M, TABS, NAL, GEO_DEP, GEO_MUN, MUN_NOM, nomDepto, 
 </script>
 
 <script src="asistente_datos.js"></script>
+<script type="module">
+/* =============== Frecuencia de incendios WFS (OroraTech) — módulo nativo ===============
+   Antes era index.html embebido por iframe. Script de tipo módulo: sus variables no se mezclan
+   con las del portal; los elementos usan el prefijo «wfs-». */
+
+import { parquetRead } from 'https://cdn.jsdelivr.net/npm/hyparquet@1.31.2/+esm';
+
+/* ---------- Configuración ---------- */
+const RUTA = {
+  parquet: 'data/wfs/incendios_web.parquet',   // versión ligera (6 columnas, ~10 MB) para carga rápida
+  deptos:  'data/wfs/departamentos_simplificado.geojson',
+  munis:   'data/wfs/municipios_simplificado.geojson',
+  parques: 'data/wfs/parques_simplificado.geojson'
+};
+const DESFASE_H = -5;   // hora de Colombia; poner 0 para usar UTC
+const MESES = [[10,'Octubre',31],[11,'Noviembre',30],[12,'Diciembre',31],[1,'Enero',31],[2,'Febrero',29],[3,'Marzo',31],[4,'Abril',30],[5,'Mayo',31]];
+const PRIMER_MES = 10, ULTIMO_MES = 5;   // temporada oct–may (los meses de MESES en orden)
+// Eje continuo día a día de toda la temporada (para la gráfica consolidada)
+const EJE_CONS = [];
+MESES.forEach(([m, nombre, nd], mi) => { for(let d=0; d<nd; d++) EJE_CONS.push({mi, m, nombre, d}); });
+// 29 de febrero: solo existe en años bisiestos. Se omite del PROMEDIO para que
+// el denominador no cambie de golpe (evita un pico/valle artificial ese día).
+const IDX_FEB29 = EJE_CONS.findIndex(e => e.m === 2 && e.d === 28);
+const PALETA = ['#1F5A94','#D9711C','#2A9D8F','#B8336A','#6A5ACD','#7A8B2F','#4B4B4B','#E0A100'];
+const RAMPA  = ['#FDE7CF','#F7B97E','#EE8547','#D2512A','#9A2617'];          // Jenks y cuantiles
+const TECNICO = [                                                            // rangos técnicos fijos
+  {max:100,  nombre:'Bajo',     color:'#FFF3B0'},
+  {max:500,  nombre:'Moderado', color:'#FFD166'},
+  {max:1500, nombre:'Alto',     color:'#F4A259'},
+  {max:4000, nombre:'Muy alto', color:'#E4572E'},
+  {max:8000, nombre:'Crítico',  color:'#B3001B'},
+  {max:Infinity, nombre:'Extremo', color:'#5C0010'}
+];
+const CERO   = '#F4F6F8';
+const NIVELES_CONF = [0, .2, .4, .6, .8, 1];
+const COLOR_CONF = ['#9AA4B1','#F6C343','#F29E38','#E4572E','#B3001B','#5C0010'];
+const CONF_VISIBLES = [3, 4, 5];   // solo se ofrecen confianzas 0,6 · 0,8 · 1,0
+const GRADIENTE_CALOR = {0.2:'#2B6CB0', 0.4:'#38A169', 0.6:'#ECC94B', 0.8:'#DD6B20', 1:'#C53030'};
+const BOGOTA = '11001';
+
+const $ = s => document.querySelector(s);
+const msg = t => $('#wfs-msg').innerHTML = t;
+const fmt = n => n.toLocaleString('es-CO');
+
+/* ---------- Estado ---------- */
+const E = {
+  modo:'cal', escala:'ind', registro:'acumulado',
+  terr:'dep', pnn:null, pnnCat:'', // territorio: 'dep' (depto/municipio) | 'pnn' (áreas protegidas) + filtro de categoría
+  depto:null, muni:null,
+  activos:{cal:new Set(), tem:new Set()},
+  confs:new Set(CONF_VISIBLES),
+  temporadas:null,   // temporadas visibles en la consolidada (null = todas)
+  vistaArea:'coro',     // nacional/departamental: 'coro' | 'calor'
+  vistaMuni:'cluster',  // municipal: 'cluster' | 'puntos' | 'calor'
+  clasif:'jenks'        // 'jenks' | 'cuantil' | 'tecnico'
+};
+let D, nomDep = {}, nomMun = {}, gjMun;
+let gjPnn = null, PNN = [], pnnIdx = {}, HAY_PNN = false;   // áreas protegidas: features, lista {id,nombre,cat,bbox,polys}, id→índice
+let PNN_GRID = null, CATS_PNN = [];                          // índice espacial (grilla) y categorías presentes
+const PNN_CELL = 0.1;                                        // tamaño de celda de la grilla, en grados (~11 km)
+// Paleta por categoría RUNAP; una categoría no listada cae en el color por defecto.
+const CAT_COL = {
+  'Parque Nacional Natural':'#1B7A3D','Santuario de Fauna y Flora':'#2AA198','Santuario de Flora':'#5BC0BE',
+  'Área Natural Única':'#8E44AD','Vía Parque':'#B5651D','Reserva Natural':'#117A65',
+  'Reservas Forestales Protectoras Nacionales':'#1F6FB2','Reservas Forestales Protectoras Regionales':'#5DADE2',
+  'Parques Naturales Regionales':'#7D3C98','Distritos Regionales de Manejo Integrado':'#E67E22',
+  'Distritos Nacionales de Manejo Integrado':'#CA6F1E','Distritos de Conservación de Suelos':'#C0392B',
+  'Áreas de Recreación':'#D4AC0D','Reserva Natural de la Sociedad Civil':'#8A95A0'
+};
+const catColor = c => CAT_COL[c] || '#9AA4B1';
+let ok;     // serie activa + confianza + mes oct–mar (mapa y gráficas diarias)
+let okAnual; // serie activa + confianza, los 12 meses (gráficas complementarias)
+
+/* ---------- Carga ---------- */
+async function bajar(url, tipo){
+  // 'no-cache' obliga a revalidar con el servidor: si el archivo cambió, se descarga la versión nueva
+  const r = await fetch(url, {cache:'no-cache'});
+  if(!r.ok) throw new Error(`No se encontró ${url} (HTTP ${r.status})`);
+  return tipo === 'json' ? r.json() : r.arrayBuffer();
+}
+async function iniciar(){
+  if(location.protocol === 'file:'){
+    msg(`El navegador bloquea la lectura de archivos locales al abrir el HTML con doble clic.<br><br>
+      Abra una terminal en la carpeta <code>app_enso_wfs</code> y ejecute <code>python -m http.server 8000</code>;
+      luego ingrese a <code>http://localhost:8000</code>.`);
+    return;
+  }
+  try{
+    msg('Descargando capas y datos…');
+    const [gjDep, gjM, buf, gjP] = await Promise.all([
+      bajar(RUTA.deptos,'json'), bajar(RUTA.munis,'json'), bajar(RUTA.parquet,'bin'),
+      bajar(RUTA.parques,'json').catch(() => null)   // parques: opcional
+    ]);
+    gjMun = gjM;
+    if(gjP && gjP.features && gjP.features.length){ gjPnn = gjP; prepararPnn(gjPnn); HAY_PNN = true; }
+    gjDep.features.forEach(f => nomDep[f.properties.DeCodigo] = f.properties.DeNombre);
+    gjMun.features.forEach(f => {
+      f.properties._dep = f.properties.MpCodigo === BOGOTA ? BOGOTA : f.properties.MpCodigo.slice(0,2);
+      nomMun[f.properties.MpCodigo] = f.properties.MpNombre;
+    });
+    msg('Procesando detecciones…');
+    await new Promise(res => parquetRead({
+      file: buf,
+      columns: ['oldest_acquisition','cod_depto','cod_muni','lon','lat','confidence'],
+      onComplete: filas => { D = compactar(filas); res(); }
+    }));
+    if(HAY_PNN){ msg('Asignando detecciones a parques…'); asignarPnn(); }
+    construirControles();
+    construirGraficas();
+    construirMapa(gjDep);
+    actualizar();
+    $('#wfs-cargando').remove();
+  }catch(err){
+    console.error(err);
+    msg(`No fue posible cargar los datos: ${err.message}.<br>Verifique que los archivos estén en <code>data/wfs/</code>.`);
+  }
+}
+
+/* Arreglos tipados; solo se conservan octubre–marzo */
+function compactar(filas){
+  const n = filas.length;
+  const mes = new Uint8Array(n), dia = new Uint8Array(n), cal = new Uint16Array(n), tem = new Uint16Array(n);
+  const dep = new Int32Array(n), mun = new Int32Array(n), conf = new Uint8Array(n);
+  const lat = new Float32Array(n), lon = new Float32Array(n), t = new Float64Array(n);
+  let k = 0, tMin = Infinity, tMax = -Infinity;
+  for(const [fecha, cd, cm, x, y, c] of filas){
+    const ms = Date.parse(fecha);
+    if(Number.isNaN(ms)) continue;
+    if(ms < tMin) tMin = ms; if(ms > tMax) tMax = ms;
+    const d = new Date(ms + DESFASE_H*3600e3);
+    const m = d.getUTCMonth()+1;
+    const yy = d.getUTCFullYear();
+    mes[k]=m; dia[k]=d.getUTCDate(); cal[k]=yy; tem[k]= m>=10 ? yy : yy-1;
+    dep[k] = cd ? +cd : -1; mun[k] = cm ? +cm : -1;
+    conf[k] = Math.max(0, Math.min(5, Math.round((c ?? 0)*5)));
+    lat[k]=y; lon[k]=x; t[k]=ms;
+    k++;
+  }
+  const aDia = ms => { const d = new Date(ms + DESFASE_H*3600e3); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+  const sub = a => a.subarray(0,k);
+  const out = {ini:aDia(tMin), fin:aDia(tMax), n:k, mes:sub(mes), dia:sub(dia), cal:sub(cal), tem:sub(tem),
+               dep:sub(dep), mun:sub(mun), conf:sub(conf), lat:sub(lat), lon:sub(lon), t:sub(t)};
+  out.series = { cal:[...new Set(out.cal)].sort(), tem:[...new Set(out.tem)].sort() };
+  out.series.cal.forEach(y => E.activos.cal.add(y));
+  out.series.tem.forEach(y => E.activos.tem.add(y));
+  return out;
+}
+
+const etiqueta = y => E.modo === 'cal' ? String(y) : `${y}–${y+1}`;
+const colorSerie = y => PALETA[D.series[E.modo].indexOf(y) % PALETA.length];
+
+/* ---------- Parques nacionales: recorte espacial (punto-en-polígono) en el navegador ----------
+   Cada detección WFS trae lon/lat; aquí se marca en qué parque cae (o -1), una sola vez al cargar.
+   Así el filtro por parque se comporta igual que el filtro por departamento/municipio y todas las
+   gráficas y el mapa se recalculan solos. Usa el mismo polígono simplificado que se dibuja. */
+const esPNN = () => E.terr === 'pnn' && HAY_PNN;
+const anillosDe = g => g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+function prepararPnn(gj){
+  PNN = []; pnnIdx = {};
+  const cats = new Set();
+  PNN_CON_DATOS = new Set();
+  gj.features.forEach(f => {
+    const polys = anillosDe(f.geometry);
+    let x0=Infinity, y0=Infinity, x1=-Infinity, y1=-Infinity;
+    for(const poly of polys) for(const [x,y] of poly[0]){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+    const id = String(f.properties.PNN_ID), cat = f.properties.CAT || '';
+    pnnIdx[id] = PNN.length;
+    PNN.push({ id, nombre:f.properties.PNN_NOMBRE, cat, bbox:[x0,y0,x1,y1], polys });
+    if(f.properties.D_WFS){ PNN_CON_DATOS.add(id); cats.add(cat); }   // solo áreas con detecciones WFS visibles
+  });
+  CATS_PNN = [...cats].sort((a,b)=>a.localeCompare(b,'es'));
+  // índice espacial: a cada celda de la grilla se asocian las áreas cuyo bbox la toca
+  PNN_GRID = new Map();
+  PNN.forEach((p,pi) => {
+    const [x0,y0,x1,y1] = p.bbox;
+    for(let gx=Math.floor(x0/PNN_CELL); gx<=Math.floor(x1/PNN_CELL); gx++)
+      for(let gy=Math.floor(y0/PNN_CELL); gy<=Math.floor(y1/PNN_CELL); gy++){
+        const k = gx+','+gy; let a = PNN_GRID.get(k); if(!a){ a=[]; PNN_GRID.set(k,a); } a.push(pi);
+      }
+  });
+}
+function enAnillo(x, y, ring){
+  let dentro = false;
+  for(let i=0, j=ring.length-1; i<ring.length; j=i++){
+    const xi=ring[i][0], yi=ring[i][1], xj=ring[j][0], yj=ring[j][1];
+    if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) dentro = !dentro;
+  }
+  return dentro;
+}
+function enParque(x, y, p){
+  const b = p.bbox; if(x<b[0]||x>b[2]||y<b[1]||y>b[3]) return false;
+  for(const poly of p.polys){
+    if(!enAnillo(x,y,poly[0])) continue;
+    let hueco = false;
+    for(let h=1; h<poly.length; h++) if(enAnillo(x,y,poly[h])){ hueco = true; break; }
+    if(!hueco) return true;
+  }
+  return false;
+}
+function asignarPnn(){
+  // asigna cada detección a su área (para filtrar/contar por área). Qué áreas se MUESTRAN lo define
+  // la bandera D_WFS del geojson (ver procesar_parques.py), ya calculada en prepararPnn.
+  D.pnn = new Int16Array(D.n).fill(-1);
+  for(let i=0;i<D.n;i++){
+    const x = D.lon[i], y = D.lat[i];
+    const cands = PNN_GRID.get(Math.floor(x/PNN_CELL)+','+Math.floor(y/PNN_CELL));
+    if(!cands) continue;
+    for(const pi of cands){ if(enParque(x,y,PNN[pi])){ D.pnn[i] = pi; break; } }
+  }
+}
+const nomPnn = id => { const p = PNN[pnnIdx[id]]; return p ? p.nombre : id; };
+const catDePnn = id => { const p = PNN[pnnIdx[id]]; return p ? p.cat : ''; };
+
+/* ---------- Máscara de filtros ---------- */
+function calcularMascara(){
+  ok = new Uint8Array(D.n); okAnual = new Uint8Array(D.n);
+  const serie = E.modo==='cal' ? D.cal : D.tem, act = E.activos[E.modo], cf = E.confs;
+  for(let i=0;i<D.n;i++){
+    if(!(act.has(serie[i]) && cf.has(D.conf[i]))) continue;
+    okAnual[i] = 1;
+    const m = D.mes[i];
+    if(m >= PRIMER_MES || m <= ULTIMO_MES) ok[i] = 1;
+  }
+}
+function filtroNivel(){
+  if(esPNN()){
+    if(E.pnn != null){ const p = pnnIdx[E.pnn]; return i => D.pnn[i] === p; }
+    if(E.pnnCat){ const c = E.pnnCat; return i => D.pnn[i] >= 0 && PNN[D.pnn[i]].cat === c; }   // toda una categoría
+    return i => D.pnn[i] >= 0;   // todas las áreas combinadas
+  }
+  if(E.muni) { const m = +E.muni; return i => D.mun[i] === m; }
+  if(E.depto){ const d = +E.depto; return i => D.dep[i] === d; }
+  return null;
+}
+
+/* ---------- Controles ---------- */
+function construirControles(){
+  pintarChips();
+  const cc = $('#wfs-confs');
+  CONF_VISIBLES.forEach(idx => {
+    const v = NIVELES_CONF[idx];
+    const b = document.createElement('button');
+    b.className = 'chip conf'; b.setAttribute('aria-pressed','true');
+    b.title = `Confianza ${v.toFixed(1)}`;
+    b.innerHTML = `<span class="sw" style="background:${COLOR_CONF[idx]}"></span>${v.toFixed(1).replace('.',',')}`;
+    b.onclick = () => {
+      E.confs.has(idx) ? E.confs.delete(idx) : E.confs.add(idx);
+      b.setAttribute('aria-pressed', E.confs.has(idx));
+      actualizar();
+    };
+    cc.appendChild(b);
+  });
+  $('#wfs-todos').onclick = () => { D.series[E.modo].forEach(y => E.activos[E.modo].add(y)); pintarChips(); actualizar(); };
+  $('#wfs-ninguno').onclick = () => { E.activos[E.modo].clear(); pintarChips(); actualizar(); };
+  $('#wfs-tempTodos').onclick = () => { E.temporadas = new Set(seasonsDisp); actualizarGraficas(); };
+  $('#wfs-tempNinguno').onclick = () => { E.temporadas = new Set(); actualizarGraficas(); };
+  segmento('#wfs-modo', v => { E.modo = v; pintarChips(); actualizar(); });
+  segmento('#wfs-escala', v => { E.escala = v; actualizarGraficas(); });
+  segmento('#wfs-registro', v => { E.registro = v; actualizarGraficas(); });
+}
+function elegirTerrW(v){
+  E.terr = v; E.depto = null; E.muni = null; E.pnn = null; E.pnnCat = '';
+  if(v === 'pnn') E.vistaArea = 'calor';   // en áreas: mostrar todos los incendios (calor) con los polígonos encima
+  if(capaMun){ mapa.removeLayer(capaMun); capaMun = null; }
+  sincronizarCapasTerr(); pintarTerrCtlW();
+  mapa.flyToBounds(capaDep.getBounds(), {padding:[10,10], duration:.4});
+  actualizar();
+}
+function elegirCatW(c){ E.pnnCat = c; E.pnn = null; pintarTerrCtlW(); actualizar(); }   // filtra el mapa de áreas a una categoría
+function seleccionarPnn(id){ E.pnn = id; pintarTerrCtlW(); focoPnn(); actualizar(); }
+function volverPnnTodos(){ E.pnn = null; E.pnnCat = ''; pintarTerrCtlW(); mapa.flyToBounds(capaDep.getBounds(), {padding:[10,10], duration:.4}); actualizar(); }
+function focoPnn(){
+  if(E.pnn == null || !capaPnn) return;
+  let b = null; capaPnn.eachLayer(l => { if(String(l.feature.properties.PNN_ID) === E.pnn) b = l.getBounds(); });
+  if(b) mapa.flyToBounds(b, {padding:[25,25], duration:.6});
+}
+let capaPnnCat = null;   // categoría con la que se construyó capaPnn (para no reconstruirla en cada actualización)
+function montarCapaPnn(){
+  if(!HAY_PNN) return;
+  if(capaPnn){ mapa.removeLayer(capaPnn); capaPnn = null; }
+  // solo áreas con detecciones; además, si hay categoría elegida, solo esa
+  const feats = gjPnn.features.filter(f => PNN_CON_DATOS.has(String(f.properties.PNN_ID)) && (!E.pnnCat || f.properties.CAT === E.pnnCat));
+  capaPnn = L.geoJSON({type:'FeatureCollection', features:feats}, {
+    pane:'parkPane',   // los polígonos van ENCIMA de los puntos
+    onEachFeature:(f, l) => {
+      l.bindTooltip('', {sticky:true});
+      l.on('click', () => seleccionarPnn(String(f.properties.PNN_ID)));
+      l.on('mouseover', () => { if(String(f.properties.PNN_ID) !== E.pnn) l.setStyle({weight:2.2, color:'#0E3A66'}); });
+      l.on('mouseout',  () => estiloPnn(l));
+    }
+  });
+  capaPnnCat = E.pnnCat;
+  if(esPNN()) capaPnn.addTo(mapa);
+}
+function sincronizarCapasTerr(){
+  if(!HAY_PNN) return;
+  if(esPNN()){
+    if(capaLand && !mapa.hasLayer(capaLand)) capaLand.addTo(mapa);   // tierra neutra bajo los puntos
+    if(mapa.hasLayer(capaDep)) mapa.removeLayer(capaDep);            // en áreas no se muestran los departamentos
+    if(!capaPnn || capaPnnCat !== E.pnnCat) montarCapaPnn();
+    else if(!mapa.hasLayer(capaPnn)) capaPnn.addTo(mapa);
+    if(capaMun){ mapa.removeLayer(capaMun); capaMun = null; }
+  } else {
+    if(capaLand && mapa.hasLayer(capaLand)) mapa.removeLayer(capaLand);
+    if(!mapa.hasLayer(capaDep)) capaDep.addTo(mapa);
+    if(capaPnn && mapa.hasLayer(capaPnn)) mapa.removeLayer(capaPnn);
+  }
+}
+// control de territorio dentro del mapa (WFS)
+function pintarTerrCtlW(){
+  if(!HAY_PNN || !terrCtlW) return;
+  const div = terrCtlW.getContainer(); if(!div) return;
+  const pnn = esPNN();
+  let h = `<div class="seg" role="group" aria-label="Ver por territorio">
+    <button data-v="dep" aria-pressed="${!pnn}">Departamentos</button>
+    <button data-v="pnn" aria-pressed="${pnn}">Áreas protegidas</button></div>`;
+  if(pnn){
+    const esc = s => String(s).replace(/"/g,'&quot;');
+    const catOps = `<option value="">Todas las categorías</option>` +
+      CATS_PNN.map(c => `<option value="${esc(c)}"${c===E.pnnCat?' selected':''}>${c}</option>`).join('');
+    const areas = PNN.filter(p => PNN_CON_DATOS.has(p.id) && (!E.pnnCat || p.cat===E.pnnCat)).slice().sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));
+    const areaOps = `<option value="">Todas (${areas.length})</option>` +
+      areas.map(p => `<option value="${p.id}"${p.id===E.pnn?' selected':''}>${p.nombre}</option>`).join('');
+    h += `<select id="wSelCat" aria-label="Categoría RUNAP">${catOps}</select>`;
+    h += `<select id="wSelArea" aria-label="Área protegida">${areaOps}</select>`;
+    const cats = E.pnnCat ? [E.pnnCat] : CATS_PNN;
+    h += `<div class="catttl">Categoría${cats.length>1?'s':''} (RUNAP)</div><div class="catleg">` +
+      cats.map(c => `<span><i style="background:${catColor(c)}"></i>${c}</span>`).join('') + `</div>`;
+  }
+  div.innerHTML = h;
+  div.querySelectorAll('.seg button').forEach(b => b.onclick = () => elegirTerrW(b.dataset.v));
+  const sc = div.querySelector('#wSelCat');  if(sc) sc.onchange = () => elegirCatW(sc.value);
+  const sa = div.querySelector('#wSelArea'); if(sa) sa.onchange = () => { const v = sa.value || null; v ? seleccionarPnn(v) : volverPnnTodos(); };
+}
+function segmento(sel, fn){
+  const cont = typeof sel === 'string' ? $(sel) : sel;
+  cont.querySelectorAll('button').forEach(b => b.onclick = () => {
+    cont.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
+    fn(b.dataset.v);
+  });
+}
+function pintarChips(){
+  const cont = $('#wfs-anios'); cont.innerHTML = '';
+  D.series[E.modo].forEach(y => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.setAttribute('aria-pressed', E.activos[E.modo].has(y));
+    b.innerHTML = `<span class="sw" style="background:${colorSerie(y)}"></span>${etiqueta(y)}`;
+    b.onclick = () => {
+      const s = E.activos[E.modo];
+      s.has(y) ? s.delete(y) : s.add(y);
+      b.setAttribute('aria-pressed', s.has(y));
+      actualizar();
+    };
+    cont.appendChild(b);
+  });
+}
+
+/* ---------- Gráficas ---------- */
+const graficas = [];
+let chCons;   // gráfica consolidada oct–may
+let seasonsDisp = [];   // temporadas disponibles (caché para Ver todas / Ver ninguna)
+// Estilo de la línea de promedio (negro punteado, común a todas las gráficas)
+const ESTILO_PROM = {borderColor:'#1B2430', backgroundColor:'#1B2430', borderWidth:2, borderDash:[6,4],
+                     pointRadius:0, pointHoverRadius:3, tension:.2, cubicInterpolationMode:'monotone', spanGaps:true};
+function construirGraficas(){
+  Chart.defaults.font.family = '"Public Sans",system-ui,sans-serif';
+  Chart.defaults.font.size = 11;
+  Chart.defaults.locale = 'es-CO';
+  Chart.defaults.color = '#5B6878';
+  MESES.forEach(([m,nombre,nd]) => {
+    const art = document.createElement('article');
+    art.className = 'graf';
+    art.innerHTML = `<h3>${nombre}<small></small></h3><div class="lienzo"><canvas aria-label="Incendios en ${nombre}"></canvas></div>`;
+    $('#wfs-graficas').appendChild(art);
+    const ch = new Chart(art.querySelector('canvas'), {
+      type:'line',
+      data:{labels:Array.from({length:nd},(_,i)=>i+1), datasets:[]},
+      options:{
+        responsive:true, maintainAspectRatio:false, animation:{duration:250},
+        interaction:{mode:'index', intersect:false},
+        plugins:{ legend:{display:false},
+          tooltip:{callbacks:{title:it=>`${it[0].label} de ${nombre.toLowerCase()}`, label:it=>` ${it.dataset.label}: ${fmt(it.parsed.y)}`}} },
+        scales:{
+          x:{grid:{display:false}, ticks:{autoSkip:true, maxRotation:0}, title:{display:true,text:'Día'}},
+          y:{beginAtZero:true, grid:{color:'#EDF0F3'}, ticks:{precision:0}, title:{display:true,text:'Incendios'}}
+        }
+      }
+    });
+    graficas.push({ch, art, nd});
+  });
+
+  // Gráfica consolidada: toda la temporada oct–may en un eje continuo
+  chCons = new Chart($('#wfs-g-consolidada canvas'), {
+    type:'line',
+    data:{labels:EJE_CONS.map(e => e.d===0 ? MES_CORTO[e.m-1] : ''), datasets:[]},
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:{duration:250},
+      interaction:{mode:'nearest', intersect:false, axis:'xy'},
+      plugins:{ legend:{display:false},
+        tooltip:{callbacks:{
+          title:it => it[0].dataset.label,   // leyenda de la serie bajo el cursor (ej. Oct 2025–May 2026)
+          label:it => { const e = EJE_CONS[it.dataIndex]; return ` ${e.d+1} de ${e.nombre.toLowerCase()}: ${fmt(it.parsed.y)}`; } }} },
+      scales:{
+        x:{grid:{display:false}, ticks:{autoSkip:false, maxRotation:0, font:{weight:'600'}}},
+        y:{beginAtZero:true, grid:{color:'#EDF0F3'}, ticks:{precision:0}, title:{display:true,text:'Incendios'}}
+      }
+    }
+  });
+}
+function actualizarGraficas(){
+  const ys = D.series[E.modo], idx = new Map(ys.map((y,i)=>[y,i]));
+  const serie = E.modo==='cal' ? D.cal : D.tem;
+  const NM = MESES.length;
+  const pos = {}; MESES.forEach(([m],i) => pos[m] = i);
+  const c = new Uint32Array(ys.length*NM*31);
+  const f = filtroNivel();
+  for(let i=0;i<D.n;i++){
+    if(!ok[i] || (f && !f(i))) continue;
+    c[(idx.get(serie[i])*NM + pos[D.mes[i]])*31 + D.dia[i]-1]++;
+  }
+  const act = ys.filter(y => E.activos[E.modo].has(y));
+  const acum = E.registro === 'acumulado';
+  // Año calendario real de un mes de la serie (en temporada, ene–may caen en y+1)
+  const anioReal = (y, mi) => E.modo==='cal' ? y : (mi < 3 ? y : y+1);
+  const valido = (y, mi, d) => {
+    const fe = Date.UTC(anioReal(y,mi), MESES[mi][0]-1, d+1);
+    return new Date(fe).getUTCDate() === d+1 && fe >= D.ini && fe <= D.fin;
+  };
+  const estiloSerie = y => ({label:etiqueta(y), borderColor:colorSerie(y), backgroundColor:colorSerie(y),
+      borderWidth:1.6, pointRadius:0, pointHoverRadius:3, tension:.2, cubicInterpolationMode:'monotone', spanGaps:acum});
+  // Promedio punto a punto sobre las series activas (ignora días sin dato)
+  const promedio = dss => dss[0].data.map((_,d) => {
+    let s=0, n=0; dss.forEach(ds => { const v = ds.data[d]; if(v!=null){ s+=v; n++; } });
+    return n ? Math.round(s/n*10)/10 : null;
+  });
+
+  let maxG = 0, totalG = 0;
+  // --- gráficas mensuales individuales (acumulado reinicia en cada mes) ---
+  graficas.forEach(({ch, art, nd}, mi) => {
+    let tot = 0;
+    const dss = act.map(y => {
+      let run = 0;
+      const data = Array.from({length:nd}, (_,d) => {
+        if(!valido(y, mi, d)) return null;
+        const x = c[(idx.get(y)*NM+mi)*31 + d]; tot += x; run += x;
+        const val = acum ? run : x; if(val > maxG) maxG = val; return val;
+      });
+      return {data, ...estiloSerie(y)};
+    });
+    if(dss.length >= 2){
+      const p = promedio(dss);
+      if(MESES[mi][0] === 2) p[28] = null;   // omite el 29-feb del promedio mensual
+      p.forEach(v => { if(v!=null && v > maxG) maxG = v; });
+      dss.push({label:'Promedio', data:p, ...ESTILO_PROM});
+    }
+    ch.data.datasets = dss;
+    totalG += tot;
+    art.querySelector('small').textContent = `${fmt(tot)} detecciones`;
+  });
+  graficas.forEach(({ch}) => { ch.options.scales.y.max = E.escala==='com' && maxG>0 ? Math.ceil(maxG*1.05) : undefined; ch.update(); });
+
+  // --- gráfica consolidada: SIEMPRE por temporada (oct Y – may Y+1),
+  //     independiente del toggle «Agrupar por». Una línea por temporada. ---
+  if(chCons){
+    const seasons = D.series.tem, idxT = new Map(seasons.map((s,i) => [s,i]));
+    // conteo propio por temporada (confianza + meses oct–may + filtro geográfico)
+    const cT = new Uint32Array(seasons.length*NM*31);
+    for(let i=0;i<D.n;i++){
+      if(!E.confs.has(D.conf[i])) continue;
+      const m = D.mes[i];
+      if(!(m >= 10 || m <= 5)) continue;
+      if(f && !f(i)) continue;
+      const ti = idxT.get(D.tem[i]); if(ti === undefined) continue;
+      cT[(ti*NM + pos[m])*31 + D.dia[i]-1]++;
+    }
+    const validoT = (s, mi, d) => {
+      const yy = mi < 3 ? s : s + 1;   // oct–dic en s; ene–may en s+1
+      const fe = Date.UTC(yy, MESES[mi][0]-1, d+1);
+      return new Date(fe).getUTCDate() === d+1 && fe >= D.ini && fe <= D.fin;
+    };
+    const colorTemp = s => PALETA[seasons.indexOf(s) % PALETA.length];
+    const estiloTemp = s => ({label:`Oct ${s}–May ${s+1}`, borderColor:colorTemp(s), backgroundColor:colorTemp(s),
+        borderWidth:1.6, pointRadius:0, pointHoverRadius:3, tension:.2, cubicInterpolationMode:'monotone', spanGaps:acum});
+    seasonsDisp = seasons;
+    if(E.temporadas === null) E.temporadas = new Set(seasons);      // por defecto, todas visibles
+    const actT = seasons.filter(s => E.temporadas.has(s));          // temporadas elegidas en la leyenda
+    let totC = 0;
+    const dssC = actT.map(s => {
+      let run = 0;
+      const data = EJE_CONS.map(({mi,d}) => {
+        if(!validoT(s, mi, d)) return null;
+        const x = cT[(idxT.get(s)*NM+mi)*31 + d]; totC += x; run += x;
+        return acum ? run : x;
+      });
+      return {data, ...estiloTemp(s)};
+    });
+    if(dssC.length >= 2){
+      const p = promedio(dssC);
+      if(IDX_FEB29 >= 0) p[IDX_FEB29] = null;   // omite el 29-feb del promedio consolidado
+      dssC.push({label:'Promedio', data:p, ...ESTILO_PROM});
+    }
+    chCons.data.datasets = dssC;
+    chCons.update();
+    $('#wfs-g-consolidada small').textContent = `${fmt(totC)} detecciones · ${acum ? 'acumulado' : 'registro diario'} · por temporada`;
+    // leyenda interactiva de temporadas (click = mostrar/ocultar)
+    const leg = $('#wfs-consol-leg'); leg.innerHTML = '';
+    seasons.forEach(s => {
+      const on = E.temporadas.has(s);
+      const b = document.createElement('button');
+      b.className = 'chip'; b.setAttribute('aria-pressed', on);
+      b.title = (on ? 'Ocultar ' : 'Mostrar ') + `Oct ${s}–May ${s+1}`;
+      b.innerHTML = `<span class="sw" style="background:${colorTemp(s)}"></span>Oct ${s}–May ${s+1}`;
+      b.onclick = () => { E.temporadas.has(s) ? E.temporadas.delete(s) : E.temporadas.add(s); actualizarGraficas(); };
+      leg.appendChild(b);
+    });
+    if(dssC.some(d => d.label === 'Promedio')){
+      const p = document.createElement('span'); p.className = 'chip'; p.style.cursor = 'default';
+      p.innerHTML = `<span class="sw" style="background:#1B2430;border-radius:1px;height:3px"></span>Promedio`;
+      leg.appendChild(p);
+    }
+  }
+
+  const vacio = !act.length ? 'Seleccione al menos una serie' : !E.confs.size ? 'Seleccione al menos un nivel de confianza' : null;
+  $('#wfs-total').textContent = vacio || `${fmt(totalG)} detecciones oct–may con los filtros activos`;
+}
+
+/* ---------- Clasificación ---------- */
+// Los rangos técnicos solo aplican a la vista nacional; en la departamental se usa Jenks
+const clasifEfectiva = () => (E.depto && E.clasif === 'tecnico') ? 'jenks' : E.clasif;
+function clasificar(vals){
+  const tipo = clasifEfectiva();
+  const pos = vals.filter(v=>v>0).sort((a,b)=>a-b);
+  if(tipo === 'tecnico'){
+    const max = pos.length ? pos[pos.length-1] : 0;
+    return TECNICO.map((c,i) => {
+      const ini = i ? TECNICO[i-1].max : 0;
+      const fin = c.max === Infinity ? (max > 8000 ? fmt(max) : 'más') : fmt(c.max);
+      return {hasta:c.max, color:c.color, texto:`${c.nombre} (${fmt(ini)} – ${fin})`};
+    });
+  }
+  if(!pos.length) return [];
+  let cortes;
+  if(tipo === 'cuantil'){
+    cortes = [...new Set([.2,.4,.6,.8,1].map(q => pos[Math.min(pos.length-1, Math.ceil(q*pos.length)-1)]))];
+  } else cortes = jenks(pos, RAMPA.length);
+  const n = cortes.length;
+  let ini = 1;
+  return cortes.map((h,i) => {
+    const col = RAMPA[n===1 ? RAMPA.length-1 : Math.round(i*(RAMPA.length-1)/(n-1))];
+    const r = {hasta:h, color:col, texto:`${fmt(ini)} – ${fmt(h)}`}; ini = h+1; return r;
+  });
+}
+let clases = [];
+function colorDe(x){
+  if(!x) return CERO;
+  for(const c of clases) if(x <= c.hasta) return c.color;
+  return clases.length ? clases[clases.length-1].color : CERO;
+}
+
+/* ---------- Mapa ---------- */
+let mapa, capaDep, capaMun = null, capaPnn = null, capaLand = null, capaPuntos = null, leyenda, panelVista, rendCanvas, terrCtlW = null;
+let PNN_CON_DATOS = new Set();   // ids de áreas con al menos una detección WFS (para mostrar solo esas)
+let conteos = {porDep:new Map(), porMun:new Map()};
+
+function construirMapa(gjDep){
+  mapa = L.map('wfs-mapa', {zoomSnap:.25}).setView([4.3,-73.5], 5.5);
+  rendCanvas = L.canvas({padding:.3});
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  const esriBase = L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution:'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap', maxZoom:16 });
+  mapa.createPane('etiquetas').style.zIndex = 650;
+  mapa.getPane('etiquetas').style.pointerEvents = 'none';
+  mapa.createPane('landPane').style.zIndex = 350;   // tierra neutra: sobre el mapa base, bajo los puntos
+  mapa.createPane('parkPane').style.zIndex = 620;   // polígonos de áreas: SOBRE puntos/calor/marcadores
+  const esriEtiq = L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane:'etiquetas', maxZoom:16 });
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'&copy; OpenStreetMap', maxZoom:19 });
+  const gris = L.layerGroup([esriBase, esriEtiq]).addTo(mapa);
+  L.control.layers({'Gris claro (Esri)':gris, 'OpenStreetMap':osm}, null, {position:'topright'}).addTo(mapa);
+
+  capaDep = L.geoJSON(gjDep, {
+    onEachFeature:(f, l) => {
+      l.bindTooltip('', {sticky:true});
+      l.on('click', () => seleccionarDepto(f.properties.DeCodigo));
+      l.on('mouseover', () => { if(E.depto !== f.properties.DeCodigo) l.setStyle({weight:2.2, color:'#0E3A66'}); });
+      l.on('mouseout',  () => estiloDep(l));
+    }
+  }).addTo(mapa);
+  mapa.fitBounds(capaDep.getBounds(), {padding:[10,10]});
+
+  if(HAY_PNN){   // control de territorio dentro del mapa (Departamentos / Áreas protegidas)
+    terrCtlW = L.control({position:'topleft'});
+    terrCtlW.onAdd = () => { const d = L.DomUtil.create('div','terr-ctl'); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d); return d; };
+    terrCtlW.addTo(mapa);
+    // "tierra" neutra en su propio pane (bajo los puntos): tapa los límites departamentales en modo áreas
+    capaLand = L.geoJSON(gjDep, { pane:'landPane', interactive:false, style:{ stroke:false, fillColor:'#e9ece6', fillOpacity:1 } });
+  }
+
+  panelVista = L.control({position:'topleft'});
+  panelVista.onAdd = () => {
+    const div = L.DomUtil.create('div','vista');
+    L.DomEvent.disableClickPropagation(div); L.DomEvent.disableScrollPropagation(div);
+    return div;
+  };
+  panelVista.addTo(mapa);
+
+  leyenda = L.control({position:'bottomright'});
+  leyenda.onAdd = () => L.DomUtil.create('div','leyenda');
+  leyenda.addTo(mapa);
+  if(HAY_PNN) pintarTerrCtlW();   // pinta el toggle inicial (modo departamentos)
+}
+
+function pintarPanelVista(){
+  const div = panelVista.getContainer();
+  const muni = esPNN() ? !!E.pnn : !!E.muni;   // vista de puntos individuales (municipio o parque elegido)
+  const opciones = muni
+    ? [['cluster','Puntos agrupados'],['puntos','Puntos'],['calor','Mapa de calor']]
+    : [['coro','Coropleta'],['calor','Mapa de calor']];
+  const actual = muni ? E.vistaMuni : E.vistaArea;
+  let h = `<div class="fila"><label>Representación</label><div class="seg">` +
+    opciones.map(([v,t]) => `<button data-v="${v}" aria-pressed="${v===actual}">${t}</button>`).join('') + `</div></div>`;
+  if(!muni && !esPNN() && E.vistaArea === 'coro'){   // en áreas el color es por categoría (sin clasificación por valor)
+    h += `<div class="fila"><label for="sel-clasif">Clasificación</label><select id="sel-clasif">
+      <option value="jenks">Cortes naturales (Jenks)</option>
+      <option value="cuantil">Cuantiles</option>
+      <option value="tecnico"${E.depto ? ' disabled' : ''}>Rangos técnicos${E.depto ? ' (solo nacional)' : ''}</option></select></div>`;
+  }
+  div.innerHTML = h;
+  segmento(div.querySelector('.seg'), v => { if(muni) E.vistaMuni = v; else E.vistaArea = v; actualizarMapa(); });
+  const sel = div.querySelector('#sel-clasif');
+  if(sel){ sel.value = clasifEfectiva(); sel.onchange = () => { E.clasif = sel.value; actualizarMapa(); }; }
+}
+
+function estiloPnn(l){
+  // Color por CATEGORÍA del área protegida (RUNAP); translúcido para ver los incendios debajo.
+  const id = String(l.feature.properties.PNN_ID), sel = id === E.pnn, col = catColor(l.feature.properties.CAT);
+  if(E.pnn){   // un área elegida: borde fuerte en la seleccionada, el resto tenue
+    l.setStyle({color: sel ? '#0E3A66' : col, weight: sel ? 2.8 : 1, fillColor: col, fillOpacity: sel ? .12 : .1});
+    if(sel) l.bringToFront();
+    return;
+  }
+  const conPuntos = E.vistaArea !== 'coro';   // con calor/puntos los polígonos van translúcidos (contorno)
+  l.setStyle({color: col, weight: conPuntos ? 1.3 : .5, fillColor: col, fillOpacity: conPuntos ? .14 : .72});
+}
+function estiloDep(l){
+  const c = l.feature.properties.DeCodigo, x = conteos.porDep.get(+c)||0;
+  if(esPNN()) return;   // en modo áreas los departamentos no se muestran (va la capa de tierra neutra)
+  if(!E.depto){
+    if(E.vistaArea === 'calor') return l.setStyle({color:'#46525F', weight:.9, fillOpacity:0});
+    return l.setStyle({color:'#5B6878', weight:.8, fillColor:colorDe(x), fillOpacity:.85});
+  }
+  if(c === E.depto) return l.setStyle({color:'#0E3A66', weight:2.5, fillOpacity:0});
+  l.setStyle({color:'#9AA4B1', weight:.6, fillColor:'#DDE2E8', fillOpacity:.45});
+}
+function estiloMun(l){
+  const c = l.feature.properties.MpCodigo, x = conteos.porMun.get(+c)||0, sel = c === E.muni;
+  if(E.muni){
+    l.setStyle({color: sel ? '#0E3A66' : '#8A95A3', weight: sel ? 3 : .7, fillColor:'#FFFFFF', fillOpacity: sel ? 0 : .35});
+    if(sel) l.bringToFront();
+    return;
+  }
+  if(E.vistaArea === 'calor') return l.setStyle({color:'#46525F', weight:.7, fillOpacity:0});
+  l.setStyle({color:'#6B7684', weight:.7, fillColor:colorDe(x), fillOpacity:.88});
+}
+
+function conteoEspacial(){
+  const porDep = new Map(), porMun = new Map(), porPnn = new Map();
+  for(let i=0;i<D.n;i++){
+    if(!ok[i]) continue;
+    porDep.set(D.dep[i], (porDep.get(D.dep[i])||0)+1);
+    porMun.set(D.mun[i], (porMun.get(D.mun[i])||0)+1);
+    if(D.pnn && D.pnn[i] >= 0) porPnn.set(D.pnn[i], (porPnn.get(D.pnn[i])||0)+1);
+  }
+  return {porDep, porMun, porPnn};
+}
+
+function indicesNivel(){
+  const f = filtroNivel(), idx = [];
+  for(let i=0;i<D.n;i++) if(ok[i] && (!f || f(i))) idx.push(i);
+  return idx;
+}
+// Puntos del MAPA en modo áreas: si hay un área elegida, solo esa; si no, TODOS los nacionales
+// (así se ven todos los incendios y encima los polígonos de áreas protegidas).
+function indicesMapa(){
+  if(!esPNN()) return indicesNivel();
+  const idx = [];
+  if(E.pnn != null){ const p = pnnIdx[E.pnn]; for(let i=0;i<D.n;i++) if(ok[i] && D.pnn[i]===p) idx.push(i); }
+  else for(let i=0;i<D.n;i++) if(ok[i]) idx.push(i);
+  return idx;
+}
+function limitesNivel(){
+  let b = null;
+  if(esPNN()){ if(E.pnn && capaPnn) capaPnn.eachLayer(l => { if(String(l.feature.properties.PNN_ID)===E.pnn) b = l.getBounds(); }); return b || capaDep.getBounds(); }
+  if(E.muni && capaMun) capaMun.eachLayer(l => { if(l.feature.properties.MpCodigo===E.muni) b = l.getBounds(); });
+  else if(E.depto && capaMun) b = capaMun.getBounds();
+  return b || capaDep.getBounds();
+}
+function maxCalor(idx, z, celdaPx){
+  if(!idx.length) return 1;
+  const escala = 256 * Math.pow(2, z) / 360, celdas = new Map();   // px por grado (aprox. Mercator cerca al ecuador)
+  for(const i of idx){
+    const k = Math.floor(D.lon[i]*escala/celdaPx) + ',' + Math.floor(D.lat[i]*escala/celdaPx);
+    celdas.set(k, (celdas.get(k)||0) + 1);
+  }
+  const v = [...celdas.values()].sort((a,b)=>a-b);
+  return Math.max(1, v[Math.floor(.99*(v.length-1))]);
+}
+const fechaLocal = ms => new Date(ms + DESFASE_H*3600e3).toISOString().slice(0,16).replace('T',' ');
+
+function actualizarCapaPuntos(){
+  if(capaPuntos){ mapa.removeLayer(capaPuntos); capaPuntos = null; }
+  const detalle = esPNN() ? !!E.pnn : !!E.muni;
+  const vista = detalle ? E.vistaMuni : E.vistaArea;
+  if(vista === 'coro') return 0;
+  const idx = indicesMapa();
+  if(vista === 'calor'){
+    const pts = idx.map(i => [D.lat[i], D.lon[i], 1]);
+    const radio = E.muni ? 18 : E.depto ? 14 : 10, blur = Math.round(radio*.9);
+    // intensidad máxima = percentil 99 de detecciones por celda a la escala de la vista,
+    // para que el color no se sature cuando hay miles de puntos
+    const z = Math.round(mapa.getBoundsZoom(limitesNivel(), false, L.point(20,20)));
+    capaPuntos = L.heatLayer(pts, {radius:radio, blur, minOpacity:.3, maxZoom:z,
+                                   max:maxCalor(idx, z, (radio+blur)/2), gradient:GRADIENTE_CALOR}).addTo(mapa);
+    if(capaPuntos._canvas) capaPuntos._canvas.style.pointerEvents = 'none';   // deja pasar el clic a los polígonos
+    return idx.length;
+  }
+  const marcador = i => L.circleMarker([D.lat[i], D.lon[i]], {
+      renderer:rendCanvas, radius:4.5, weight:.8, color:'#FFFFFF',
+      fillColor:COLOR_CONF[D.conf[i]], fillOpacity:.9
+    }).bindPopup(`<b>${fechaLocal(D.t[i])}</b> (hora Colombia)<br>Confianza: ${(D.conf[i]/5).toFixed(1).replace('.',',')}<br>${D.lat[i].toFixed(4)}, ${D.lon[i].toFixed(4)}`);
+  if(vista === 'cluster'){
+    capaPuntos = L.markerClusterGroup({chunkedLoading:true, showCoverageOnHover:false, maxClusterRadius:50});
+    capaPuntos.addLayers(idx.map(marcador));
+  } else {
+    capaPuntos = L.layerGroup(idx.map(marcador));
+  }
+  capaPuntos.addTo(mapa);
+  return idx.length;
+}
+
+function actualizarMapa(){
+  sincronizarCapasTerr();
+  conteos = conteoEspacial();
+  const vals = esPNN()
+    ? PNN.map((p,i) => conteos.porPnn.get(i)||0)
+    : E.depto
+      ? gjMun.features.filter(f=>f.properties._dep===E.depto).map(f=>conteos.porMun.get(+f.properties.MpCodigo)||0)
+      : Object.keys(nomDep).map(c=>conteos.porDep.get(+c)||0);
+  clases = clasificar(vals);
+
+  capaDep.eachLayer(l => {
+    const c = l.feature.properties.DeCodigo;
+    estiloDep(l);
+    l.setTooltipContent(`<b>${nomDep[c]}</b><br>${fmt(conteos.porDep.get(+c)||0)} detecciones`);
+  });
+  if(capaMun) capaMun.eachLayer(l => {
+    const c = l.feature.properties.MpCodigo;
+    estiloMun(l);
+    l.setTooltipContent(`<b>${nomMun[c]}</b><br>${fmt(conteos.porMun.get(+c)||0)} detecciones`);
+  });
+  if(esPNN() && capaPnn) capaPnn.eachLayer(l => {
+    const id = String(l.feature.properties.PNN_ID), i = pnnIdx[id];
+    estiloPnn(l);
+    l.setTooltipContent(`<b>${l.feature.properties.PNN_NOMBRE}</b><br><span style="color:#9AA4B1">${l.feature.properties.CAT}</span><br>${fmt(conteos.porPnn.get(i)||0)} detecciones`);
+  });
+
+  const n = actualizarCapaPuntos();
+  pintarPanelVista();
+  pintarLeyenda(n);
+}
+
+function pintarLeyenda(n){
+  const detalle = esPNN() ? !!E.pnn : !!E.muni;
+  const vista = detalle ? E.vistaMuni : E.vistaArea;
+  let h;
+  if(esPNN() && !E.pnn){   // mapa de áreas: el color es por categoría (leyenda de categorías en el panel del mapa)
+    leyenda.getContainer().innerHTML = `<b>Áreas protegidas</b><div class="nota">Color por categoría del área (ver panel del mapa)</div>`;
+    return;
+  }
+  if(vista === 'coro'){
+    h = `<b>Detecciones oct–may</b>`;
+    if(!clases.length) h += `<div><i style="background:${CERO}"></i>Sin registros</div>`;
+    else {
+      clases.forEach(c => h += `<div><i style="background:${c.color}"></i>${c.texto}</div>`);
+      if(clasifEfectiva() !== 'tecnico') h += `<div><i style="background:${CERO}"></i>0</div>`;
+    }
+    const nom = {jenks:'Cortes naturales (Jenks)', cuantil:'Cuantiles', tecnico:'Rangos técnicos'}[clasifEfectiva()];
+    h += `<div class="nota">${nom} · ${esPNN() ? 'por parque' : E.depto ? 'por municipio' : 'por departamento'}</div>`;
+  } else if(vista === 'calor'){
+    h = `<b>Densidad de detecciones</b><div class="grad"></div><div class="extremos"><span>Baja</span><span>Alta</span></div>
+         <div class="nota">${fmt(n)} detecciones</div>`;
+  } else {
+    h = `<b>Confianza</b>`;
+    NIVELES_CONF.forEach((v,i) => { if(E.confs.has(i)) h += `<div><i class="pt" style="background:${COLOR_CONF[i]}"></i>${v.toFixed(1).replace('.',',')}</div>`; });
+    h += `<div class="nota">${fmt(n)} detecciones</div>`;
+  }
+  leyenda.getContainer().innerHTML = h;
+}
+
+function seleccionarDepto(cod){
+  if(esPNN()) return;   // en modo parques los clics van a la capa de parques
+  E.depto = cod; E.muni = null;
+  if(capaMun){ mapa.removeLayer(capaMun); capaMun = null; }
+  const feats = gjMun.features.filter(f => f.properties._dep === cod);
+  capaMun = L.geoJSON({type:'FeatureCollection', features:feats}, {
+    onEachFeature:(f, l) => {
+      l.bindTooltip('', {sticky:true});
+      l.on('click', e => { L.DomEvent.stopPropagation(e); seleccionarMuni(f.properties.MpCodigo, l); });
+      l.on('mouseover', () => { if(f.properties.MpCodigo!==E.muni) l.setStyle({weight:2, color:'#0E3A66'}); });
+      l.on('mouseout',  () => estiloMun(l));
+    }
+  }).addTo(mapa);
+  let b = null;
+  capaDep.eachLayer(l => { if(l.feature.properties.DeCodigo===cod) b = l.getBounds(); });
+  if(feats.length) b = capaMun.getBounds();
+  if(b) mapa.flyToBounds(b, {padding:[20,20], duration:.6});
+  actualizar();
+}
+function seleccionarMuni(cod, capa){
+  E.muni = cod;
+  if(!capa && capaMun) capaMun.eachLayer(l => { if(l.feature.properties.MpCodigo===cod) capa = l; });
+  if(capa) mapa.flyToBounds(capa.getBounds(), {padding:[30,30], duration:.6});
+  actualizar();
+}
+function volverDepto(){
+  E.muni = null;
+  if(capaMun) mapa.flyToBounds(capaMun.getBounds(), {padding:[20,20], duration:.6});
+  actualizar();
+}
+function volverNacional(){
+  E.depto = null; E.muni = null;
+  if(capaMun){ mapa.removeLayer(capaMun); capaMun = null; }
+  mapa.flyToBounds(capaDep.getBounds(), {padding:[10,10], duration:.6});
+  actualizar();
+}
+
+/* ---------- Migas ---------- */
+function pintarMiga(){
+  const nav = $('#wfs-miga'); nav.innerHTML = '';
+  const add = (txt, fn) => {
+    if(nav.children.length){ const s = document.createElement('span'); s.className='div'; s.textContent='/'; nav.appendChild(s); }
+    const el = document.createElement(fn ? 'button' : 'span');
+    el.textContent = txt;
+    if(fn) el.onclick = fn; else el.className = 'actual';
+    nav.appendChild(el);
+  };
+  if(esPNN()){
+    add('Áreas protegidas', (E.pnn || E.pnnCat) ? volverPnnTodos : null);
+    if(E.pnnCat && !E.pnn) add(E.pnnCat, null);
+    if(E.pnn) add(nomPnn(E.pnn), null);
+  } else {
+    add('Colombia', E.depto ? volverNacional : null);
+    if(E.depto) add(nomDep[E.depto], E.muni ? volverDepto : null);
+    if(E.muni) add(nomMun[E.muni], null);
+  }
+}
+
+function actualizar(){ calcularMascara(); pintarMiga(); actualizarGraficas(); actualizarMapa(); actualizarComplementarias(); }
+
+/* ---------- Gráficas complementarias ---------- */
+const MES_CORTO = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const ESCALA_ESTAC = ['#FDE7CF','#F7B97E','#EE8547','#D2512A','#9A2617'];
+let chTop, chMes, codigosTop = [];
+
+function interpColor(t){
+  const n = ESCALA_ESTAC.length - 1, x = Math.min(Math.max(t,0),1)*n, i = Math.min(Math.floor(x), n-1), f = x - i;
+  const a = ESCALA_ESTAC[i], b = ESCALA_ESTAC[i+1];
+  const c = k => Math.round(parseInt(a.slice(k,k+2),16)*(1-f) + parseInt(b.slice(k,k+2),16)*f);
+  return `rgb(${c(1)},${c(3)},${c(5)})`;
+}
+const nomMunDep = c => { const f = gjMun.features.find(x => x.properties.MpCodigo === c); return f ? nomDep[f.properties._dep] : ''; };
+
+function construirComplementarias(){
+  chTop = new Chart($('#wfs-g-top canvas'), {
+    type:'bar',
+    data:{labels:[], datasets:[{data:[], backgroundColor:'#E4572E', borderRadius:2, barPercentage:.8, maxBarThickness:22}]},
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:{duration:250},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:it=>` ${fmt(it.parsed.x)} detecciones`}}},
+      scales:{ x:{beginAtZero:true, grid:{color:'#EDF0F3'}, ticks:{precision:0}, title:{display:true,text:'Detecciones'}},
+               y:{grid:{display:false}} },
+      onClick:(e, els) => {
+        if(!els.length) return;
+        const cod = codigosTop[els[0].index];
+        E.depto ? seleccionarMuni(cod) : seleccionarDepto(cod);
+      },
+      onHover:(e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; }
+    }
+  });
+  chMes = new Chart($('#wfs-g-mes canvas'), {
+    type:'bar',
+    data:{labels:MES_CORTO, datasets:[{data:[], backgroundColor:[], borderRadius:2}]},
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:{duration:250},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:it=>` ${fmt(it.parsed.y)} detecciones`}}},
+      scales:{ x:{grid:{display:false}, title:{display:true,text:'Mes'}},
+               y:{beginAtZero:true, grid:{color:'#EDF0F3'}, ticks:{precision:0}, title:{display:true,text:'Detecciones (histórico)'}} }
+    }
+  });
+}
+
+function actualizarComplementarias(){
+  if(!chTop) construirComplementarias();
+  const f = filtroNivel();
+  const nivel = E.muni ? nomMun[E.muni] : E.depto ? nomDep[E.depto] : 'Colombia';
+  const serieTxt = E.modo==='cal' ? 'años' : 'temporadas';
+  $('#wfs-comp-nota').textContent = `${nivel}. Se aplican los filtros de ${serieTxt} y confianza. El ranking considera octubre a mayo; la distribución por mes y la estacionalidad consideran el año completo.`;
+
+  // 1. Ranking (nacional: departamentos; departamental: municipios). No aplica a nivel municipal.
+  $('#wfs-fila2').classList.toggle('solo', !!E.muni);
+  if(!E.muni){
+    const cuenta = new Map();
+    const d = E.depto ? +E.depto : null;
+    for(let i=0;i<D.n;i++){
+      if(!ok[i] || (d !== null && D.dep[i] !== d)) continue;
+      const k = d !== null ? D.mun[i] : D.dep[i];
+      if(k < 0) continue;
+      cuenta.set(k, (cuenta.get(k)||0) + 1);
+    }
+    const top = [...cuenta].sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const cod = k => d !== null ? String(k).padStart(5,'0') : (k === 11001 ? BOGOTA : String(k).padStart(2,'0'));
+    codigosTop = top.map(([k]) => cod(k));
+    chTop.data.labels = codigosTop.map(c => d !== null ? nomMun[c] : nomDep[c]);
+    chTop.data.datasets[0].data = top.map(([,v]) => v);
+    chTop.update();
+    $('#wfs-top-tit').textContent = d !== null ? `Top 10 municipios de ${nomDep[E.depto]}` : 'Top 10 departamentos por detecciones';
+    $('#wfs-top-desc').textContent = `Detecciones de octubre a mayo. Haga clic en una barra para consultar ${d !== null ? 'el municipio' : 'el departamento'}.`;
+  }
+
+  // 2. Distribución por mes del año
+  const porMes = new Array(12).fill(0);
+  for(let i=0;i<D.n;i++) if(okAnual[i] && (!f || f(i))) porMes[D.mes[i]-1]++;
+  const mx = Math.max(...porMes);
+  chMes.data.datasets[0].data = porMes;
+  chMes.data.datasets[0].backgroundColor = porMes.map(v => v === mx && mx > 0 ? '#B3001B' : '#EE8547');
+  chMes.update();
+  $('#wfs-mes-sub').textContent = `${fmt(porMes.reduce((a,b)=>a+b,0))} detecciones`;
+
+  // 3. Estacionalidad: filas × mes
+  let filas = [];   // {etq, clic, vals[12]}
+  if(E.muni){
+    const m = +E.muni, porAnio = new Map();
+    for(let i=0;i<D.n;i++){
+      if(!okAnual[i] || D.mun[i] !== m) continue;
+      if(!porAnio.has(D.cal[i])) porAnio.set(D.cal[i], new Array(12).fill(0));
+      porAnio.get(D.cal[i])[D.mes[i]-1]++;
+    }
+    filas = [...porAnio].sort((a,b)=>a[0]-b[0]).map(([y,v]) => ({etq:String(y), vals:v}));
+    $('#wfs-estac-tit').textContent = `Estacionalidad de ${nomMun[E.muni]} (año × mes)`;
+    $('#wfs-estac-desc').textContent = 'Detecciones por mes en cada año calendario. Permite ver si la temporada seca se adelanta, se prolonga o se intensifica.';
+  } else {
+    const d = E.depto ? +E.depto : null, porMun = new Map();
+    for(let i=0;i<D.n;i++){
+      if(!okAnual[i] || D.mun[i] < 0 || (d !== null && D.dep[i] !== d)) continue;
+      if(!porMun.has(D.mun[i])) porMun.set(D.mun[i], new Array(13).fill(0));
+      const v = porMun.get(D.mun[i]); v[D.mes[i]-1]++; v[12]++;
+    }
+    filas = [...porMun].sort((a,b)=>b[1][12]-a[1][12]).slice(0,15).map(([k,v]) => {
+      const c = String(k).padStart(5,'0');
+      return {etq: (d !== null || c === BOGOTA) ? nomMun[c] : `${nomMun[c]} (${nomMunDep(c)})`, cod:c, vals:v.slice(0,12)};
+    });
+    $('#wfs-estac-tit').textContent = d !== null ? `Estacionalidad: municipios de ${nomDep[E.depto]} con más detecciones` : 'Estacionalidad: municipios con más detecciones del país';
+    $('#wfs-estac-desc').textContent = 'Meses en que cada municipio concentra su actividad; revela las ventanas de riesgo de cada territorio. Haga clic en un nombre para consultarlo.';
+  }
+  pintarEstacionalidad(filas);
+}
+
+function pintarEstacionalidad(filas){
+  const cont = $('#wfs-estac');
+  if(!filas.length){ cont.style.display='block'; cont.innerHTML = '<div class="vacio">Sin detecciones con los filtros activos.</div>'; $('#wfs-estac-ley').style.visibility='hidden'; return; }
+  cont.style.display = 'grid';
+  cont.style.gridTemplateColumns = `minmax(120px,210px) repeat(12, minmax(34px,1fr))`;
+  const mx = Math.max(1, ...filas.flatMap(f => f.vals));
+  let h = '<div></div>' + MES_CORTO.map(m => `<div class="mes">${m}</div>`).join('');
+  filas.forEach((f, r) => {
+    h += `<div class="rot${f.cod ? ' clic' : ''}" data-r="${r}" title="${f.etq}">${f.etq}</div>`;
+    f.vals.forEach((v, m) => {
+      const t = v / mx, bg = v ? interpColor(t) : '#F7F8FA', fg = t > .55 ? '#FFFFFF' : '#1B2430';
+      h += `<div class="celda" style="background:${bg};color:${fg}" title="${f.etq}, ${MES_CORTO[m]}: ${fmt(v)} detecciones">${v ? fmt(v) : ''}</div>`;
+    });
+  });
+  cont.innerHTML = h;
+  cont.querySelectorAll('.rot.clic').forEach(el => el.onclick = () => {
+    const c = filas[+el.dataset.r].cod;
+    if(!E.depto){
+      const dep = c === BOGOTA ? BOGOTA : c.slice(0,2);
+      seleccionarDepto(dep);
+    }
+    seleccionarMuni(c);
+  });
+  $('#wfs-estac-ley').style.visibility = 'visible';
+  $('#wfs-estac-max').textContent = fmt(mx);
+}
+
+/* ---------- Cortes naturales de Jenks ---------- */
+function jenks(v, k){
+  const n = v.length;
+  k = Math.min(k, new Set(v).size);
+  if(!n) return [];
+  if(k <= 1) return [v[n-1]];
+  const L1 = Array.from({length:n+1},()=>new Array(k+1).fill(0));
+  const V  = Array.from({length:n+1},()=>new Array(k+1).fill(Infinity));
+  for(let j=1;j<=k;j++){ L1[1][j]=1; V[1][j]=0; }
+  for(let l=2;l<=n;l++){
+    let s1=0,s2=0,w=0,va=0;
+    for(let m=1;m<=l;m++){
+      const i3=l-m+1, val=v[i3-1];
+      s2+=val*val; s1+=val; w++; va=s2-(s1*s1)/w;
+      const i4=i3-1;
+      if(i4!==0) for(let j=2;j<=k;j++) if(V[l][j] >= va+V[i4][j-1]){ L1[l][j]=i3; V[l][j]=va+V[i4][j-1]; }
+    }
+    L1[l][1]=1; V[l][1]=va;
+  }
+  const br = new Array(k); br[k-1]=v[n-1];
+  let kk=n;
+  for(let j=k;j>=2;j--){ const id=L1[kk][j]-2; br[j-2]=v[id]; kk=L1[kk][j]-1; }
+  return [...new Set(br)];
+}
+
+
+/* ---------- Arranque diferido: el portal lo llama al abrir la pestaña (no descarga 10 MB si no se usa) ---------- */
+let wfsIniciado = false;
+window.WFS_INICIAR = () => {
+  if(!wfsIniciado){ wfsIniciado = true; iniciar(); return; }
+  if(mapa) setTimeout(() => mapa.invalidateSize(), 60);   // el mapa estuvo oculto: recalcula su tamaño
+};
+if(window.WFS_PEDIDO) window.WFS_INICIAR();               // la pestaña ya estaba abierta al cargar el portal
+</script>
+<script>
+/* =============== Capacidades de respuesta — módulo nativo ===============
+   Antes era capacidades_sngrd.html embebido por iframe, con los registros dentro del HTML.
+   Ahora los registros están en capacidades_app.json (lo genera actualizar_capacidades.py) y
+   los comparten este tablero, Estrategias GRD y el asistente (window.CAP_DATOS()).
+   El tablero se construye la primera vez que se abre la pestaña (window.CAP_INICIAR). */
+(() => {
+  const CAP_URL = 'data/capacidades/capacidades_app.json';
+  let capProm = null;
+  window.CAP_DATOS = () => (capProm ||= fetch(CAP_URL, {cache:'no-cache'})
+    .then(r => { if(!r.ok) throw new Error(CAP_URL + ' (' + r.status + ')'); return r.json(); })
+    .catch(e => { console.error(e); capProm = null; return []; }));
+
+  let iniciado = false, mapaCap = null;
+  async function arrancar(CAP){
+
+/* ================= DATOS ================= */
+/* Geometrías: mismos polígonos del módulo WFS (data/wfs/*_simplificado.geojson; en GitHub,
+   sincronizar_github reescribe la ruta a data/wfs/). Se cargan al iniciar y se normalizan a
+   {code, name} (departamentos) y {code, name, dcode} (municipios). */
+const GEO_URL = { dep:'data/wfs/departamentos_simplificado.geojson', mun:'data/wfs/municipios_simplificado.geojson' };
+let GEO_DEP = null, GEO_MUN = null;
+/* ================= ICONOS (SVG en línea, nemotécnicos) ================= */
+const _S='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+const ICONS = {
+ users:_S+'<path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.1"/><path d="M22 20v-1a4 4 0 0 0-3-3.9"/><path d="M16 3.6a3.1 3.1 0 0 1 0 6"/></svg>',
+ truck:_S+'<rect x="2" y="6.5" width="11" height="9" rx="1"/><path d="M13 9.5h4l3 3v3h-7z"/><circle cx="6" cy="17.6" r="1.7"/><circle cx="16.5" cy="17.6" r="1.7"/></svg>',
+ extinguisher:_S+'<path d="M9 8.5h4V17a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2z"/><path d="M11 8.5V5.5"/><path d="M11 5.2h3.2L16 4"/><path d="M9.2 11.5h4.6"/></svg>',
+ axe:_S+'<path d="M13.5 3.2l7.3 7.3-2.6 2.6-3.9-3.9"/><path d="M14 9.4L4.2 19.2 5.6 20.6 15.4 10.8"/></svg>',
+ helmet:_S+'<path d="M3.5 17.2h17"/><path d="M5.3 17a6.7 6.7 0 0 1 13.4 0"/><path d="M12 4.2v3.9"/><path d="M9.2 8V6.6A1.6 1.6 0 0 1 10.8 5h2.4A1.6 1.6 0 0 1 14.8 6.6V8"/></svg>',
+ droplet:_S+'<path d="M12 3.2s5.8 6.3 5.8 10.2A5.8 5.8 0 0 1 6.2 13.4C6.2 9.5 12 3.2 12 3.2z"/></svg>',
+ signal:_S+'<path d="M4.6 14.8a10 10 0 0 1 14.8 0"/><path d="M7.6 12.4a6 6 0 0 1 8.8 0"/><circle cx="12" cy="17.4" r="1.5"/></svg>',
+ heli:_S+'<circle cx="6.5" cy="7" r="1.8"/><circle cx="17.5" cy="7" r="1.8"/><path d="M6.5 8.8v1.4M17.5 8.8v1.4"/><rect x="9" y="10.5" width="6" height="4" rx="1"/><path d="M8 14.5 6.6 17.6M16 14.5 17.4 17.6"/><path d="M4.2 7h4.6M15.2 7h4.6"/></svg>',
+ dozer:_S+'<path d="M4 15.2h8.5v-3H6z"/><circle cx="7" cy="17.6" r="1.5"/><circle cx="11.5" cy="17.6" r="1.5"/><path d="M14.5 17.6h5"/><path d="M19.5 17.6V15l-3-1"/><path d="M2 12l1.8-3.6H8"/></svg>',
+ radar:_S+'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.4"/><path d="M12 12l6-3.2"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>',
+ map:_S+'<path d="M9 4.5 3.2 6.6v12.9l5.8-2.1 6 2.1 5.8-2.1V4.5l-5.8 2.1-6-2.1z"/><path d="M9 4.5v12.9M15 6.6v12.9"/></svg>',
+ box:_S+'<path d="M20.5 8 12 3.4 3.5 8l8.5 4.6z"/><path d="M3.5 8v8L12 20.6 20.5 16V8"/><path d="M12 12.6v8"/></svg>',
+ check:_S+'<circle cx="12" cy="12" r="8.6"/><path d="M8 12.4l2.6 2.6L16 9.6"/></svg>',
+ alert:_S+'<path d="M12 3.4 21 19H3z"/><path d="M12 9.6v4.2M12 16.6h.02"/></svg>',
+ wrench:_S+'<path d="M15.5 5.5a3.6 3.6 0 0 0 4.6 4.6L21 11l-8.5 8.5-2.4-2.4L4 12l2.4-2.4L11 4z"/></svg>',
+ xcirc:_S+'<circle cx="12" cy="12" r="8.6"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>',
+ help:_S+'<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.6 1.4c0 1.6-2.2 2-2.2 3.3"/><path d="M12 17.2h.02"/></svg>',
+ layers:_S+'<path d="M12 3.2l9 5-9 5-9-5z"/><path d="M3 12.2l9 5 9-5M3 16.2l9 5 9-5"/></svg>',
+ building:_S+'<rect x="5" y="3.2" width="14" height="17.6" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/><path d="M10 20.8v-3h4v3"/></svg>',
+ pin:_S+'<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+ grid:_S+'<rect x="3.6" y="3.6" width="7" height="7" rx="1.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.2"/></svg>',
+ star:_S+'<path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.1 6.7 19.9l1.1-6L3.4 9.7l6-.8z"/></svg>',
+ clock:_S+'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.2v5l3.2 2"/></svg>',
+ level:_S+'<path d="M5 20V10.5M12 20V4M19 20v-7"/></svg>',
+ _default:_S+'<circle cx="12" cy="12" r="7.5"/></svg>'
+};
+function icon(n){ return ICONS[n]||ICONS._default; }
+const CAT_ICON = {
+ 'Talento humano':'users','Vehículos terrestres':'truck','Equipos de extinción':'extinguisher',
+ 'Herramientas forestales':'axe','Equipos de protección personal (EPP)':'helmet',
+ 'Agua y abastecimiento':'droplet','Comunicaciones':'signal','Capacidades aéreas':'heli',
+ 'Maquinaria pesada':'dozer','Monitoreo y detección':'radar','Análisis y planificación (SIG)':'map',
+ 'Logística y autonomía':'box'
+};
+const ESTADO_ICON = {'Operativo':'check','Operativo con restricciones':'alert','En mantenimiento':'wrench',
+ 'En reparación':'wrench','Fuera de servicio':'xcirc','No disponible':'xcirc','Desconocido':'help'};
+function catIcon(c){ return icon(CAT_ICON[c]||'_default'); }
+function estadoIcon(e){ return icon(ESTADO_ICON[e]||'help'); }
+
+/* ================= UTILIDADES ================= */
+const COL_BOUNDS = [[-4.4, -82.2],[13.6, -66.7]];
+const state = { level:'dep', dep:'', mun:'', cat:'', org:'', q:'', vista:'dep' };  // vista nacional: 'dep' departamentos · 'mun' municipios
+// Origen del registro: 'U' = matriz unificada (Programa RDAP); sin marca = matriz por entidad
+const origen = c => c.o==='U' ? 'U' : 'E';
+const depNameByCode = {}, munNameByCode = {}, munsByDep = {};
+function prepGeo(dep, mun){
+  // «Área en litigio» (código 00) no es un departamento ni un municipio: se excluye
+  // el código puede venir con 5 dígitos (Bogotá: 11001) → se toman los 2 del departamento
+  const dcod = v => String(v).padStart(2,'0').slice(0,2);
+  GEO_DEP = {type:'FeatureCollection', features: dep.features
+    .filter(f=>/^\d+$/.test(String(f.properties.DeCodigo)) && dcod(f.properties.DeCodigo)!=='00')
+    .map(f=>({type:'Feature', geometry:f.geometry, properties:{code:dcod(f.properties.DeCodigo), name:f.properties.DeNombre}}))};
+  GEO_MUN = {type:'FeatureCollection', features: mun.features
+    .filter(f=>/^\d{5}$/.test(String(f.properties.MpCodigo)) && !String(f.properties.MpCodigo).startsWith('00'))
+    .map(f=>{ const c=String(f.properties.MpCodigo);
+      return {type:'Feature', geometry:f.geometry, properties:{code:c, dcode:c.slice(0,2), name:f.properties.MpNombre}}; })};
+  GEO_DEP.features.forEach(f=>{ depNameByCode[f.properties.code]=f.properties.name; });
+  GEO_MUN.features.forEach(f=>{
+    munNameByCode[f.properties.code]=f.properties.name;
+    (munsByDep[f.properties.dcode]=munsByDep[f.properties.dcode]||[]).push(f.properties.code);
+  });
+  // respaldo: departamento con capacidades pero sin polígono → nombre desde CAP
+  CAP.forEach(c=>{ const d=c.divipola.slice(0,2);
+    if(d && !depNameByCode[d]) depNameByCode[d]= (c.dep||'').trim() || d; });
+}
+
+const CATS = [...new Set(CAP.map(c=>c.cat))].sort((a,b)=>a.localeCompare(b,'es'));
+const fmt = n => n.toLocaleString('es-CO');
+
+function filteredByCat(){ // categoría + origen (para mapa y totales)
+  return CAP.filter(c=>(!state.cat || c.cat===state.cat) && (!state.org || origen(c)===state.org)); }
+function countByDep(rows){ const m={}; rows.forEach(c=>{const d=c.divipola.slice(0,2); m[d]=(m[d]||0)+1;}); return m; }
+function countByMun(rows){ const m={}; rows.forEach(c=>{m[c.divipola]=(m[c.divipola]||0)+1;}); return m; }
+
+/* Escala de color (azul institucional secuencial) */
+const BINS = [1,2,4,7,12];
+const COLORS = ['#E8F3EF','#C4E2D7','#92CBB7','#53AD90','#2F876A','#1C5E49'];
+function colorFor(v){
+  if(!v) return '#F3F6FA';
+  for(let i=0;i<BINS.length;i++) if(v<=BINS[i]) return COLORS[i];
+  return COLORS[COLORS.length-1];
+}
+
+/* ================= MAPA ================= */
+const map = L.map('cap-map',{minZoom:5, maxZoom:12, zoomControl:true, attributionControl:true, scrollWheelZoom:true, wheelPxPerZoomLevel:120})
+  .fitBounds(COL_BOUNDS);
+map.attributionControl.setPrefix(false);
+
+// Mapa base (teselas claras, estilo institucional)
+const baseEsri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+  attribution:'Tiles &copy; Esri', maxZoom:16
+});
+const baseClaro = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution:'&copy; OpenStreetMap · &copy; CARTO', subdomains:'abcd', maxZoom:19
+});
+const baseOSM = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution:'&copy; OpenStreetMap', maxZoom:19
+});
+baseEsri.addTo(map);
+L.control.layers({'Gris claro (Esri)':baseEsri,'Mapa claro (CARTO)':baseClaro,'OpenStreetMap':baseOSM}, null, {position:'topright', collapsed:true}).addTo(map);
+
+map.createPane('base'); map.getPane('base').style.zIndex = 350;   // coroplético sobre las teselas
+let depLayer=null, munLayer=null, nacMunLayer=null, activeMun=null;
+
+const legend = L.control({position:'bottomright'});
+legend.onAdd = function(){
+  const d = L.DomUtil.create('div','legend');
+  let html = '<div class="lt">N.º de capacidades</div>';
+  const labels = ['0','1','2','3–4','5–7','8–12','13+'];
+  const cols = ['#F3F6FA',...COLORS];
+  labels.forEach((l,i)=>{ html += `<div><i style="background:${cols[i]}"></i>${l}</div>`; });
+  d.innerHTML = html; return d;
+};
+legend.addTo(map);
+
+function tip(name, count, kind){
+  return `<b>${name}</b><br>${kind}: <span class="tc">${fmt(count)}</span> capacidad${count===1?'':'es'}`;
+}
+
+function styleDep(count, selected){
+  return {color: selected?'#FFC72C':'#9FB2CA', weight: selected?3:1,
+    fillColor: colorFor(count), fillOpacity: count?0.82:0.32, opacity:1};
+}
+function renderDep(){
+  if(munLayer){ map.removeLayer(munLayer); munLayer=null; }
+  if(nacMunLayer){ map.removeLayer(nacMunLayer); nacMunLayer=null; }
+  const counts = countByDep(filteredByCat());
+  if(depLayer) map.removeLayer(depLayer);
+  depLayer = L.geoJSON(GEO_DEP, {pane:'base',
+    style: f=>styleDep(counts[f.properties.code]||0, state.dep===f.properties.code),
+    onEachFeature:(f,l)=>{
+      const c=counts[f.properties.code]||0;
+      l.bindTooltip(tip(f.properties.name,c,'Departamento'),{className:'ungrd-tip',sticky:true});
+      l.on('mouseover',()=>l.setStyle({weight:2.5,color:'#14315A'}));
+      l.on('mouseout',()=>depLayer.resetStyle(l));
+      l.on('click',()=>selectDep(f.properties.code, l.getBounds()));
+    }
+  }).addTo(map);
+  map.fitBounds(COL_BOUNDS);
+}
+function renderMun(depcode, sinEncuadre){
+  if(depLayer){ map.removeLayer(depLayer); depLayer=null; }
+  if(nacMunLayer){ map.removeLayer(nacMunLayer); nacMunLayer=null; }
+  if(munLayer){ map.removeLayer(munLayer); munLayer=null; }
+  const rows = filteredByCat();
+  const counts = countByMun(rows);
+  const feats = GEO_MUN.features.filter(f=>f.properties.dcode===depcode);
+  const fc = {type:'FeatureCollection', features:feats};
+  munLayer = L.geoJSON(fc, {pane:'base',
+    style: f=>({color: state.mun===f.properties.code?'#FFC72C':'#A9B9CF',
+      weight: state.mun===f.properties.code?3:0.7, fillColor:colorFor(counts[f.properties.code]||0),
+      fillOpacity:(counts[f.properties.code]||0)?0.85:0.3, opacity:1}),
+    onEachFeature:(f,l)=>{
+      const c=counts[f.properties.code]||0;
+      l.bindTooltip(tip(f.properties.name,c,'Municipio'),{className:'ungrd-tip',sticky:true});
+      l.on('mouseover',()=>l.setStyle({weight:2.2,color:'#14315A'}));
+      l.on('mouseout',()=>{ if(state.mun!==f.properties.code) munLayer.resetStyle(l); });
+      l.on('click',()=>{ selectMun(f.properties.code); zoomA(l); });
+    }
+  }).addTo(map);
+  if(sinEncuadre) return;                       // el llamador hace su propio zoom (clic en un municipio)
+  if(feats.length){ try{ map.flyToBounds(munLayer.getBounds().pad(0.08), {duration:0.6, maxZoom:12}); }catch(e){ map.fitBounds(COL_BOUNDS);} }
+  else map.fitBounds(COL_BOUNDS);
+}
+
+/* ---- Vista nacional por municipios y zoom al polígono seleccionado ---- */
+const canvasMun = L.canvas({padding:0.5});           // ~1.100 polígonos: canvas es más fluido que SVG
+function quitarCapas(){
+  [depLayer,munLayer,nacMunLayer].forEach(c=>{ if(c) map.removeLayer(c); });
+  depLayer=munLayer=nacMunLayer=null;
+}
+function zoomA(capa){ try{ map.flyToBounds(capa.getBounds().pad(0.15), {duration:0.6, maxZoom:12}); }catch(e){} }
+function renderNacMun(){
+  quitarCapas();
+  const counts = countByMun(filteredByCat());
+  nacMunLayer = L.geoJSON(GEO_MUN, {pane:'base', renderer:canvasMun,
+    style: f=>{ const c=counts[f.properties.code]||0;
+      return {color:'#B5C3D6', weight:0.4, fillColor:colorFor(c), fillOpacity:c?0.85:0.3, opacity:1}; },
+    onEachFeature:(f,l)=>{
+      const c=counts[f.properties.code]||0;
+      l.bindTooltip(tip(`${f.properties.name} <span style="opacity:.75">(${depNameByCode[f.properties.dcode]||''})</span>`,c,'Municipio'),{className:'ungrd-tip',sticky:true});
+      l.on('mouseover',()=>l.setStyle({weight:2,color:'#14315A'}));
+      l.on('mouseout',()=>nacMunLayer && nacMunLayer.resetStyle(l));
+      l.on('click',()=>{ const b=l.getBounds(); selectDep(f.properties.dcode, null, true); selectMun(f.properties.code);
+        try{ map.flyToBounds(b.pad(0.15), {duration:0.6, maxZoom:12}); }catch(e){} });
+    }
+  }).addTo(map);
+  map.fitBounds(COL_BOUNDS);
+}
+function renderNacional(){ state.vista==='mun' ? renderNacMun() : renderDep(); }
+
+// Selector «Departamentos / Municipios» dentro del mapa (vista nacional)
+const vistaCtl = L.control({position:'topleft'});
+vistaCtl.onAdd = function(){
+  const d = L.DomUtil.create('div','vista-ctl');
+  d.innerHTML = '<div class="vt">Ver por</div><div class="seg">'
+    + '<button type="button" data-v="dep" class="on">Departamentos</button>'
+    + '<button type="button" data-v="mun">Municipios</button></div>';
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  d.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    if(state.vista===b.dataset.v && state.level==='dep') return;
+    state.vista=b.dataset.v;
+    d.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+    backToDep();
+  }));
+  return d;
+};
+vistaCtl.addTo(map);
+
+/* ================= SELECCIÓN ================= */
+function selectDep(code, bounds, sinEncuadre){
+  state.dep=code; state.mun=''; state.level='mun';
+  document.getElementById('cap-fDep').value=code;
+  populateMun(code); document.getElementById('cap-fMun').disabled=false; document.getElementById('cap-fMun').value='';
+  document.getElementById('cap-backBtn').disabled=false;
+  renderMun(code, sinEncuadre); refresh(false);
+}
+function selectMun(code){
+  state.mun=code; document.getElementById('cap-fMun').value=code;
+  if(munLayer) munLayer.setStyle(f=>({color: f.properties.code===code?'#FFC72C':'#A9B9CF',
+    weight:f.properties.code===code?3:0.7,
+    fillColor:colorFor(countByMun(filteredByCat())[f.properties.code]||0),
+    fillOpacity:(countByMun(filteredByCat())[f.properties.code]||0)?0.85:0.3}));
+  refresh(false);
+}
+function backToDep(){
+  state.dep=''; state.mun=''; state.level='dep';
+  document.getElementById('cap-fDep').value=''; const fm=document.getElementById('cap-fMun');
+  fm.innerHTML='<option value="">Todos los municipios</option>'; fm.disabled=true;
+  document.getElementById('cap-backBtn').disabled=true;
+  renderNacional(); refresh(false);
+}
+
+/* ================= FILTROS UI ================= */
+function populateDep(){
+  const sel=document.getElementById('cap-fDep');
+  const codes = Object.keys(depNameByCode).sort((a,b)=>depNameByCode[a].localeCompare(depNameByCode[b],'es'));
+  codes.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=depNameByCode[c]; sel.appendChild(o); });
+}
+function populateMun(depcode){
+  const sel=document.getElementById('cap-fMun'); sel.innerHTML='<option value="">Todos los municipios</option>';
+  // municipios con capacidad en ese depto, más el resto del depto
+  const withCap = new Set(CAP.filter(c=>c.divipola.slice(0,2)===depcode).map(c=>c.divipola));
+  let codes = (munsByDep[depcode]||[]).slice();
+  // incluir Bogotá u otros que existan en CAP aunque falte el listado
+  CAP.forEach(c=>{ if(c.divipola.slice(0,2)===depcode && !codes.includes(c.divipola)) codes.push(c.divipola); });
+  codes.sort((a,b)=>(munNameByCode[a]||a).localeCompare(munNameByCode[b]||b,'es'));
+  codes.forEach(c=>{ const o=document.createElement('option'); o.value=c;
+    o.textContent=(munNameByCode[c]||c)+(withCap.has(c)?' •':''); sel.appendChild(o); });
+}
+function populateCat(){
+  const sel=document.getElementById('cap-fCat');
+  CATS.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
+}
+
+/* ================= SCOPE / DATOS VISIBLES ================= */
+function scopeRows(){ // territorio (dep/mun) — ignora categoría, para KPIs y desgloses
+  let rows=CAP;
+  if(state.mun) rows=rows.filter(c=>c.divipola===state.mun);
+  else if(state.dep) rows=rows.filter(c=>c.divipola.slice(0,2)===state.dep);
+  return rows;
+}
+function tableRows(){ // territorio + categoría + búsqueda
+  let rows=scopeRows();
+  if(state.cat) rows=rows.filter(c=>c.cat===state.cat);
+  if(state.org) rows=rows.filter(c=>origen(c)===state.org);
+  if(state.q){ const q=state.q.toLowerCase();
+    rows=rows.filter(c=>[c.ent,c.tipo,c.desc,c.mun,c.rdap,c.evento,c.fuente,c.ayuda,c.benef,c.lote,c.sala]
+      .map(v=>v||'').join(' ').toLowerCase().includes(q)); }
+  return rows;
+}
+
+/* ================= RENDER PANELES ================= */
+function renderKPIs(){
+  const rows=scopeRows();
+  const ents=new Set(rows.map(c=>c.ent)).size;
+  const deps=new Set(CAP.map(c=>c.divipola.slice(0,2)).filter(Boolean)).size;
+  const muns=new Set(CAP.map(c=>c.divipola).filter(Boolean)).size;
+  let scopeLbl='Cobertura nacional', extra=`${deps} departamentos · ${muns} municipios`;
+  if(state.mun){ scopeLbl=munNameByCode[state.mun]||'Municipio'; extra=depNameByCode[state.mun.slice(0,2)]||''; }
+  else if(state.dep){ scopeLbl=depNameByCode[state.dep]||'Departamento';
+    const md=new Set(rows.map(c=>c.divipola)).size; extra=`${md} municipio${md===1?'':'s'} con registros`; }
+  const k=[
+    {n:fmt(rows.length), l:'Capacidades registradas', f:state.cat?('Categoría: '+state.cat):extra, c:'', ic:'layers'},
+    {n:fmt(ents), l:'Entidades reportantes', f:'', c:'k2', ic:'building'},
+    {n:scopeLbl, l:'Ámbito de consulta', f:(state.dep||state.mun)?'Filtro activo':'Sin filtro territorial', c:'k3', small:true, ic:'pin'},
+    {n:fmt(new Set(rows.map(c=>c.esp).filter(Boolean)).size), l:'Especialidades presentes', f:'', c:'k4', ic:'star'},
+  ];
+  document.getElementById('cap-kpis').innerHTML = k.map(x=>`
+    <div class="kpi ${x.c}">
+      <div class="khead">
+        <div class="num" ${x.small?'style="font-size:19px;line-height:1.15"':''}>${x.n}</div>
+        <span class="kic">${icon(x.ic)}</span>
+      </div>
+      <div class="lbl">${x.l}</div>${x.f?`<div class="foot">${x.f}</div>`:''}
+    </div>`).join('');
+}
+
+function bars(container, counts, total, iconFn){
+  const el=document.getElementById(container);
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){ el.innerHTML='<div class="muted" style="font-size:12.5px">Sin registros en el ámbito seleccionado.</div>'; return; }
+  const max=Math.max(...entries.map(e=>e[1]));
+  el.innerHTML=entries.map(([k,v])=>`
+    <div class="row"><span class="name">${iconFn?iconFn(k):''}${k}</span><span class="val">${v}</span>
+      <span class="bar"><i style="width:${Math.round(v/max*100)}%"></i></span></div>`).join('');
+}
+const ESTADO_DOT={'Operativo':'#1E7A38','Operativo con restricciones':'#C88A00','En mantenimiento':'#B02525',
+  'En reparación':'#B02525','Fuera de servicio':'#8A94A6','No disponible':'#8A94A6','Desconocido':'#8A94A6'};
+function chips(container, counts, kind){
+  const el=document.getElementById(container);
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){ el.innerHTML='<div class="muted" style="font-size:12.5px">—</div>'; return; }
+  el.innerHTML=entries.map(([k,v])=>{
+    let lead='';
+    if(kind==='estado') lead=`<span style="color:${ESTADO_DOT[k]||'#2E6FB0'}">${estadoIcon(k)}</span>`;
+    else if(kind==='nivel') lead=`<span style="color:var(--blue2)">${icon('level')}</span>`;
+    return `<div class="chip"><span>${lead}${k}</span><b>${v}</b></div>`;
+  }).join('');
+}
+function tally(rows, key){ const m={}; rows.forEach(c=>{ const v=c[key]||'—'; m[v]=(m[v]||0)+1; }); return m; }
+
+function renderBreakdowns(){
+  const rows=scopeRows();
+  bars('cap-brkCat', tally(rows,'cat'), null, catIcon);
+  chips('cap-brkEstado', tally(rows,'estado'), 'estado');
+  chips('cap-brkNivel', tally(rows,'nivel'), 'nivel');
+}
+
+function badgeFor(estado){
+  if(estado==='Operativo') return `<span class="badge b-op">${estadoIcon(estado)}Operativo</span>`;
+  if(estado && estado.includes('restricciones')) return `<span class="badge b-rest">${estadoIcon(estado)}Con restricciones</span>`;
+  if(estado && (estado.includes('mantenimiento')||estado.includes('reparación'))) return `<span class="badge b-mant">${estadoIcon(estado)}${estado}</span>`;
+  return `<span class="badge b-nd">${estadoIcon(estado)}${estado||'—'}</span>`;
+}
+function renderTable(){
+  const rows=tableRows();
+  const tb=document.getElementById('cap-tbody');
+  document.getElementById('cap-tblCount').textContent = `${fmt(rows.length)} de ${fmt(CAP.length)} capacidades`;
+  let title='Detalle de capacidades';
+  if(state.mun) title=`Capacidades — ${munNameByCode[state.mun]||''}`;
+  else if(state.dep) title=`Capacidades — ${depNameByCode[state.dep]||''}`;
+  document.getElementById('cap-tblTitle').textContent=title;
+  filasTabla = rows;
+  if(!rows.length){ tb.innerHTML=`<tr><td colspan="18"><div class="empty">No hay capacidades que coincidan con la consulta.<br>Ajuste los filtros o restablezca la vista.</div></td></tr>`; return; }
+  const nv = v => `<td class="td-new">${v==null||v===''?'<span class="muted">—</span>':`<span class="clip" title="${esc(v)}">${esc(v)}</span>`}</td>`;
+  tb.innerHTML=rows.map((c,i)=>`<tr class="row" data-i="${i}" tabindex="0" title="Ver todos los atributos de ${esc(c.id)}">
+    <td>${c.ent||''}${c.o==='U'?'<span class="badge b-rdap">RDAP</span>':''}<div class="muted" style="font-size:11px">${c.tipoEnt||''}</div></td>
+    <td>${c.mun||''}<div class="muted" style="font-size:11px">${(c.dep||'')}</div></td>
+    <td><span class="td-cat">${catIcon(c.cat)}<span>${c.cat||''}</span></span></td>
+    <td>${c.tipo||''}<div class="muted" style="font-size:11px">${c.desc||''}</div></td>
+    <td class="tnum">${c.cant!=null?fmt(c.cant):''} <span class="muted" style="font-weight:400">${c.und||''}</span></td>
+    <td>${badgeFor(c.estado)}</td>
+    <td>${c.disp||''}</td>
+    <td class="lvl">${(c.nivel||'').replace('Nivel ','N')}</td>
+    ${nv(c.fuente)}${nv(c.evento)}${nv(c.rdap)}${nv(c.fDon)}${nv(c.benef)}${nv(c.ayuda)}${nv(c.lote)}
+    ${nv(c.usd!=null?usd(c.usd):'')}${nv(c.recep)}${nv(c.sala)}
+  </tr>`).join('');
+}
+
+/* ================= DETALLE DE UN REGISTRO (todos los atributos) ================= */
+let filasTabla = [];
+const esc = v => String(v==null?'':v).replace(/[&<>"]/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const usd = n => 'US$ '+Number(n).toLocaleString('es-CO',{minimumFractionDigits:2, maximumFractionDigits:2});
+// Grupos y etiquetas en el orden de la matriz unificada (39 atributos) + observaciones
+const GRUPOS = [
+  ['Identificación', '', [['id','ID capacidad'],['fecha','Fecha de reporte'],['idEnt','ID entidad'],['ent','Entidad'],['tipoEnt','Tipo de entidad']]],
+  ['Ubicación', '', [['dep','Departamento'],['mun','Municipio'],['divipola','DIVIPOLA'],['lat','Latitud'],['lon','Longitud']]],
+  ['Recurso', '', [['cat','Categoría de capacidad'],['tipo','Tipo de recurso'],['desc','Descripción'],['cant','Cantidad'],['und','Unidad de medida'],['capTec','Capacidad técnica']]],
+  ['Operación', '', [['estado','Estado'],['disp','Disponibilidad'],['d247','Disponibilidad 24/7'],['pers','Personal requerido'],['auton','Autonomía'],
+    ['alcance','Alcance operativo'],['movil','Capacidad de movilización'],['tAlist','Tiempo de alistamiento'],['tMov','Tiempo de movilización'],
+    ['apoyo','Apoyo fuera de jurisdicción'],['esp','Capacidad especializada'],['nivel','Nivel de capacidad']]],
+  ['Calidad del dato', '', [['calidad','Calidad del dato'],['obs','Observaciones']]],
+  ['Matriz unificada · Programa RDAP (atributos nuevos)', 'rdap', [['fuente','Fuente de financiación'],['evento','Evento de origen'],['rdap','ID registro RDAP'],
+    ['fDon','Fecha correo donación'],['benef','Entidad beneficiaria original'],['ayuda','Tipo de ayuda humanitaria'],['lote','Descripción del lote RDAP'],
+    ['usd','Presupuesto (US$)'],['recep','Estado de recepción'],['sala','Articulación sala de crisis']]],
+];
+function abrirDetalle(c){
+  const val = (k,v) => k==='usd' ? usd(v) : (k==='cant' && typeof v==='number') ? fmt(v) : v;
+  let html='';
+  GRUPOS.forEach(([tit,cls,campos])=>{
+    const items = campos.filter(([k])=>c[k]!=null && c[k]!=='');
+    if(!items.length) return;
+    html += `<div class="det-grp ${cls}"><h4>${tit}</h4><dl>${items.map(([k,l])=>`<dt>${l}</dt><dd>${esc(val(k,c[k]))}</dd>`).join('')}</dl></div>`;
+  });
+  if(c.o!=='U') html += `<div class="det-nota">Registro de una matriz por entidad: los 10 atributos nuevos de la matriz unificada (Programa RDAP) no aplican.</div>`;
+  document.getElementById('cap-detTit').innerHTML = `${esc(c.id)} · ${esc(c.tipo||c.cat||'Capacidad')}${c.o==='U'?' <span class="badge b-rdap">RDAP</span>':''}`;
+  document.getElementById('cap-detSub').textContent = [c.ent, c.mun && (c.mun+', '+(c.dep||''))].filter(Boolean).join(' · ');
+  document.getElementById('cap-detBody').innerHTML = html;
+  const ov=document.getElementById('cap-detOv'); ov.hidden=false; document.getElementById('cap-detX').focus();
+}
+function cerrarDetalle(){ document.getElementById('cap-detOv').hidden=true; }
+
+function updateScopeHint(){
+  const h=document.getElementById('cap-scopeHint');
+  if(state.mun) h.textContent='Municipio seleccionado';
+  else if(state.dep) h.textContent='Departamento seleccionado';
+  else h.textContent='Vista nacional';
+}
+
+function statCounters(rows, showMun){
+  const ents=new Set(rows.map(c=>c.ent)).size;
+  const muns=new Set(rows.map(c=>c.divipola)).size;
+  const op=rows.filter(c=>c.estado==='Operativo').length;
+  const cats=new Set(rows.map(c=>c.cat)).size;
+  const pers=rows.filter(c=>c.und==='Personas').reduce((s,c)=>s+(Number(c.cant)||0),0);
+  const esp=new Set(rows.map(c=>c.esp).filter(Boolean)).size;
+  const list=[['layers','Capacidades',rows.length],['building','Entidades',ents]];
+  if(showMun) list.push(['pin','Municipios',muns]);
+  list.push(['check','Operativas',op],['grid','Categorías',cats],['users','Personal',pers]);
+  if(!showMun) list.push(['star','Especialidades',esp]);
+  return list;
+}
+function scopeCard(kind,label,name,rows,showMun,active,emptyMsg){
+  if(!active){
+    return `<div class="scope-card ${kind} off"><div class="sc-head"><span class="sc-flag"></span><span class="tag">${label}</span></div>
+      <div class="sc-empty">${icon('pin')}<span>${emptyMsg}</span></div></div>`;
+  }
+  const ctrs=statCounters(rows,showMun).map(([ic,l,v])=>
+    `<div class="ctr">${icon(ic)}<div><div class="cnum">${fmt(v)}</div><div class="clbl">${l}</div></div></div>`).join('');
+  return `<div class="scope-card ${kind}"><div class="sc-head"><span class="sc-flag"></span><span class="tag">${label}</span><span class="sc-name" title="${name}">${name}</span></div>
+    <div class="ctr-grid">${ctrs}</div></div>`;
+}
+function renderTotals(){
+  const base = filteredByCat();
+  const depRows = state.dep ? base.filter(c=>c.divipola.slice(0,2)===state.dep) : [];
+  const munRows = state.mun ? base.filter(c=>c.divipola===state.mun) : [];
+  document.getElementById('cap-totalsGrid').innerHTML =
+      scopeCard('nac','Nacional','Colombia', base, true, true, '')
+    + scopeCard('dep','Departamental', state.dep?depNameByCode[state.dep]:'', depRows, true, !!state.dep, 'Seleccione un departamento en el mapa o el filtro.')
+    + scopeCard('mun','Municipal', state.mun?(munNameByCode[state.mun]||''):'', munRows, false, !!state.mun, 'Seleccione un municipio para ver su total.');
+  const filt=[state.cat?('categoría: '+state.cat):'', state.org?('origen: '+(state.org==='U'?'matriz unificada (RDAP)':'matrices por entidad')):''].filter(Boolean);
+  document.getElementById('cap-totalsHint').textContent = filt.length ? ('Filtrado por '+filt.join(' · ')) : 'Se actualizan con el filtro aplicado';
+}
+
+function refresh(remap=true){
+  updateScopeHint(); renderKPIs(); renderBreakdowns(); renderTable(); renderTotals();
+  if(remap){ if(state.level==='mun' && state.dep) renderMun(state.dep); else renderNacional(); }
+}
+
+/* ================= EVENTOS ================= */
+document.getElementById('cap-fDep').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(!v){ backToDep(); return; }
+  // buscar bounds del depto
+  let bounds=null; const f=GEO_DEP.features.find(x=>x.properties.code===v);
+  selectDep(v, null);
+});
+document.getElementById('cap-fMun').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(!v){ state.mun=''; renderMun(state.dep); refresh(false); return; }
+  selectMun(v);
+  // centrar en el municipio
+  const feats=GEO_MUN.features.filter(x=>x.properties.code===v);
+  if(feats.length){ const tmp=L.geoJSON({type:'FeatureCollection',features:feats});
+    try{ map.fitBounds(tmp.getBounds().pad(0.15)); }catch(_){} }
+});
+document.getElementById('cap-fCat').addEventListener('change',e=>{ state.cat=e.target.value; refresh(true); });
+document.getElementById('cap-fOrg').addEventListener('change',e=>{ state.org=e.target.value; refresh(true); });
+document.getElementById('cap-fSearch').addEventListener('input',e=>{ state.q=e.target.value; renderTable(); });
+document.getElementById('cap-resetBtn').addEventListener('click',()=>{ state.cat=''; state.org=''; state.q='';
+  document.getElementById('cap-fCat').value=''; document.getElementById('cap-fOrg').value='';
+  document.getElementById('cap-fSearch').value=''; backToDep(); });
+// detalle del registro: clic o Enter en una fila de la tabla
+const tbodyEl=document.getElementById('cap-tbody');
+const filaDe = e => { const tr=e.target.closest('tr.row'); return tr ? filasTabla[+tr.dataset.i] : null; };
+tbodyEl.addEventListener('click',e=>{ const c=filaDe(e); if(c) abrirDetalle(c); });
+tbodyEl.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ const c=filaDe(e); if(c){ e.preventDefault(); abrirDetalle(c); } } });
+document.getElementById('cap-detX').addEventListener('click',cerrarDetalle);
+document.getElementById('cap-detOv').addEventListener('click',e=>{ if(e.target.id==='cap-detOv') cerrarDetalle(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.getElementById('cap-detOv').hidden) cerrarDetalle(); });
+document.getElementById('cap-backBtn').addEventListener('click',backToDep);
+
+/* ================= INIT ================= */
+(async () => {
+  try {
+    const [dep, mun] = await Promise.all([GEO_URL.dep, GEO_URL.mun].map(u => fetch(u).then(r => { if(!r.ok) throw new Error(u+' ('+r.status+')'); return r.json(); })));
+    prepGeo(dep, mun);
+  } catch (e) {
+    console.error(e);
+    document.getElementById('cap-map').innerHTML = '<div class="empty">No se pudieron cargar los límites territoriales.<br>'+esc(String(e.message||e))+'</div>';
+    return;
+  }
+  populateDep(); populateCat();
+  renderNacional(); refresh(false);
+})();
+
+    mapaCap = map;
+  }
+  window.CAP_INICIAR = async () => {
+    if(iniciado){ if(mapaCap) setTimeout(() => mapaCap.invalidateSize(), 60); return; }
+    iniciado = true;
+    const CAP = await window.CAP_DATOS();
+    if(!CAP.length){ document.getElementById('cap-app').insertAdjacentHTML('afterbegin',
+      '<p class="empty" style="padding:14px">No se pudieron cargar los registros (capacidades_app.json).</p>'); return; }
+    await arrancar(CAP);
+  };
+  if(window.CAP_PEDIDO) window.CAP_INICIAR();
+})();
+</script>
 <!-- ============ Asistente de IA flotante (de moises/app_incendios/plantillas/asistente_widget.html) ============ -->
 <style>
 #asi-btn{position:fixed;right:18px;bottom:18px;z-index:50;width:60px;height:60px;border-radius:50%;border:2px solid var(--surface);background:var(--accent);color:#fff;cursor:pointer;padding:0;box-shadow:0 4px 18px rgba(0,0,0,.28);display:grid;place-items:center;transition:transform .15s}
@@ -2873,36 +4740,12 @@ window.AS_CTX = { st, DATOS, M, TABS, NAL, GEO_DEP, GEO_MUN, MUN_NOM, nomDepto, 
   const num = (v, d = 0) => (v == null || isNaN(v)) ? "s/d" : Number(v).toLocaleString("es-CO", { maximumFractionDigits: d });
   function textoPanel() {
     const pane = document.querySelector(".pane:not([hidden])"); if (!pane) return "";
-    // Pestañas embebidas (WFS, Capacidades): leer el interior del iframe (mismo origen) con un resumen enfocado.
-    const ifr = pane.querySelector("iframe");
-    if (ifr) { try { const idoc = ifr.contentDocument; if (idoc && idoc.body) return textoIframe(idoc); } catch (e) {} }
     const c = pane.cloneNode(true);
     c.querySelectorAll("svg,canvas,button,select,input,script,style,.tip,.ptip,.notas,.guia").forEach(e => e.remove());
     c.querySelectorAll("tr").forEach(tr => tr.appendChild(document.createTextNode("\n")));
     c.querySelectorAll("td,th").forEach(td => td.appendChild(document.createTextNode(" | ")));
     c.querySelectorAll("h3,h4,p,li,.kpi,section,.desc,.nota").forEach(e => e.appendChild(document.createTextNode("\n")));
     return c.textContent.replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, 5200);
-  }
-  // Resumen enfocado del iframe: KPIs + cada sección visible (encabezado, descripción y primeras filas de su tabla).
-  function textoIframe(idoc) {
-    const vis = e => !!(e.offsetParent || e.getClientRects().length);
-    const partes = [], limpio = t => (t || "").replace(/\s+/g, " ").trim();
-    idoc.querySelectorAll(".kpi").forEach(k => { if (vis(k)) { const t = limpio(k.innerText); if (t) partes.push("• " + t); } });
-    idoc.querySelectorAll("section, .panel").forEach(sec => {
-      const h = sec.querySelector("h1,h2,h3,h4"); if (!h || !vis(h)) return;
-      let t = limpio(h.innerText);
-      const desc = sec.querySelector(".desc,.nota"); if (desc) t += " — " + limpio(desc.innerText).slice(0, 180);
-      const tabla = sec.querySelector("table");
-      if (tabla) {
-        const filas = [...tabla.querySelectorAll("tr")].slice(0, 14)
-          .map(tr => [...tr.children].map(td => limpio(td.innerText)).filter(Boolean).join(" | ")).filter(Boolean);
-        if (filas.length) t += "\n" + filas.join("\n");
-      }
-      if (t.trim()) partes.push(t);
-    });
-    let out = partes.join("\n");
-    if (out.length < 800) out = (out + "\n" + idoc.body.innerText).trim();   // complementa con el texto visible si el resumen es corto
-    return out.replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim().slice(0, 5200);
   }
   function datosGraficos() {
     const out = [];
@@ -2924,7 +4767,7 @@ window.AS_CTX = { st, DATOS, M, TABS, NAL, GEO_DEP, GEO_MUN, MUN_NOM, nomDepto, 
     try {
       cab.push(`Pestañas disponibles en el tablero: ${TABS.map(t => t[1]).join("; ")}`);
       cab.push(`Pestaña actual: ${tabs[st.tab] || st.tab}`);
-      if (!embebida) {   // estos campos son del tablero nativo (VIIRS/Área/Lluvia), no de los iframes
+      if (!embebida) {   // estos campos son del tablero VIIRS/Área/Lluvia (WFS y Capacidades tienen sus propios filtros)
         cab.push(`Lugar: ${document.getElementById("nombre").textContent}`);
         cab.push(`Cobertura (filtro): ${(M.metricas[st.met] || {}).nombre || "–"}`);
         cab.push(`Subtítulo: ${document.getElementById("dsub").textContent}`);

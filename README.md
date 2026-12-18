@@ -19,11 +19,11 @@ Tablero que unifica seis módulos de análisis de incendios para Colombia:
 | Pestaña | Qué muestra | Dónde vive |
 |---|---|---|
 | **Frecuencia de incendios VIIRS** | Puntos de calor VIIRS (mapa Leaflet: coropleta, calor, clúster, puntos) + gráficas (ejes «Día»/«Incendios») | `index.html` (nativo) |
-| **Frecuencia de incendios WFS** | Detecciones diarias OroraTech (lee `incendios.parquet` en el navegador) | `wfs.html` (iframe) |
+| **Frecuencia de incendios WFS** | Detecciones diarias OroraTech (lee `data/wfs/incendios_web.parquet` en el navegador) | `index.html` (nativo) |
 | **Área quemada** | Cicatriz de fuego (MapBiomas) | `index.html` (nativo) |
 | **Lluvia antecedente** | Lluvia CHIRPS de los 90 días previos a cada evento (San Andrés/Providencia: estaciones IDEAM) | `index.html` (nativo) |
 | **Estrategias GRD** | Estrategias SRR–UNGRD por territorio: mapa + matriz de medidas + diagnóstico, catálogo y fichas PDF | `index.html` + `estrategias.js` (nativo) |
-| **Capacidades de respuesta** | Matriz Nacional de Capacidades SNGRD | `capacidades_sngrd.html` (iframe, datos embebidos) |
+| **Capacidades de respuesta** | Matriz Nacional de Capacidades SNGRD | `index.html` (nativo; registros en `data/capacidades/`) |
 
 Los mapas D3 muestran **San Andrés** en un recuadro (inset). Incluye además un **asistente de IA** flotante que **calcula y compara cifras** de todas las pestañas (`asistente_datos.js`), **Reporte PDF** (captura la vista actual) y un **contador de visitas** en el pie (Firebase Firestore; la `firebaseConfig` pública se pone en `config.js` → `window.FIREBASE_CONFIG`, no cuenta en localhost).
 
@@ -40,8 +40,6 @@ Los mapas D3 muestran **San Andrés** en un recuadro (inset). Incluye además un
 ```
 app_enso_wfs_github/
 ├── index.html                 ← PORTAL principal (punto de entrada de GitHub Pages)
-├── wfs.html                   ← sub-app WFS (se embebe como iframe)
-├── capacidades_sngrd.html     ← sub-app Capacidades (datos embebidos)
 ├── config.js                  ← configuración (URL del asistente de IA)
 ├── .nojekyll                  ← sirve todos los archivos tal cual (desactiva Jekyll)
 ├── .gitignore
@@ -69,11 +67,11 @@ app_enso_wfs_github/
 ## D. Archivo principal
 
 [`index.html`](index.html). GitHub Pages lo sirve automáticamente en la raíz.
-Internamente embebe `wfs.html` y `capacidades_sngrd.html` como iframes.
+Todos los módulos (incluidos WFS y Capacidades) van integrados en el propio portal; no hay iframes.
 
 > **Nota de nombres:** en la versión de desarrollo el portal se llama `app_enso_scr.html`
-> y el WFS se llama `index.html`. Para GitHub Pages el portal pasó a ser `index.html`
-> (lo que espera Pages) y el WFS se renombró a `wfs.html` para evitar el choque de nombres.
+> y para GitHub Pages pasa a ser `index.html` (lo que espera Pages). El módulo WFS, que antes
+> era una sub-app aparte (`wfs.html`), ahora va integrado dentro del portal.
 
 ---
 
@@ -88,7 +86,7 @@ Todos los datos van bajo **`data/`**. El inventario está en [`data/index.json`]
 | **agregados VIIRS actualizados** | `data/viirs/` | JSON/GeoJSON | reemplace `datos_app.json`, `deptos.geojson`, `municipios.geojson` |
 | **lluvia antecedente actualizada** | `data/lluvia/` | JSON + `.bin` | reemplace `lluvia_app.json`, `indice.json`, `eventos.bin` |
 | **detecciones WFS actualizadas** | `data/wfs/` | Parquet/GeoJSON | reemplace `incendios.parquet` (+ geojson si cambian) |
-| **capacidades actualizadas** | `capacidades_sngrd.html` | embebido | regénelo con `actualizar_capacidades.py` y cópielo aquí |
+| **capacidades actualizadas** | `data/capacidades/` | JSON | regénelo con `actualizar_capacidades.py` en desarrollo y sincronice (copia `capacidades_app.json`) |
 
 **Ejemplo concreto — agregar octubre de 2026:**
 1. Genere `2026-10.json` con el pipeline y cópielo a `data/puntos_mes/2026-10.json`.
@@ -132,7 +130,7 @@ Cualquier servidor estático sirve (`npx serve`, extensión *Live Server*, etc.)
 
 Cuando pruebe algo en `app_enso_wfs` (desarrollo) y quiera pasarlo a esta carpeta de
 producción, use el script incluido — **reescribe las rutas automáticamente** (de la
-estructura de desarrollo a `data/…`, renombra el WFS a `wfs.html`, enlaza `config.js`):
+estructura de desarrollo a `data/…`, enlaza `config.js`):
 
 ```powershell
 # PowerShell (desde esta carpeta)
@@ -259,8 +257,8 @@ window.PORTAL_PASSWORD = "****";   // pide contraseña
   El candado desaparece y el portal queda abierto. **No hay que tocar nada más** (ni el QR,
   que sigue apuntando a la misma URL).
 - **Comportamiento:** cubre la entrada principal (`index.html`, a donde apunta el QR). Quien
-  entra una vez queda recordado en ese dispositivo (no vuelve a pedirla). Los sub-visores
-  (`wfs.html`, `capacidades`) se cargan dentro del portal ya desbloqueado.
+  entra una vez queda recordado en ese dispositivo (no vuelve a pedirla). El WFS es parte
+  del portal y `capacidades` se carga dentro del portal ya desbloqueado.
 
 > ⚠️ **No es seguridad real.** Es un candado del lado del navegador: la contraseña queda
 > visible en el código fuente del repo público y los datos siguen siendo accesibles por URL

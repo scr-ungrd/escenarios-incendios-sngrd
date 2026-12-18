@@ -274,9 +274,9 @@
 
   // Capacidades de respuesta (Matriz Nacional de Capacidades, SNGRD)
   let CAP_PROM = null;
-  const capRegistros = () => (CAP_PROM ||= fetch("capacidades_sngrd.html").then(r => r.ok ? r.text() : "").then(t => {
-    const i = t.indexOf("const CAP = ["); if (i < 0) return null; const j = t.indexOf("];", i); return JSON.parse(t.slice(i + 12, j + 1));
-  }).catch(() => null));
+  // registros de capacidades_app.json, vía el cargador compartido del portal (window.CAP_DATOS)
+  const capRegistros = () => (CAP_PROM ||= Promise.resolve(window.CAP_DATOS ? window.CAP_DATOS() : [])
+    .then(r => (Array.isArray(r) && r.length ? r : null)).catch(() => null));
   async function bloqueCap(lug) {
     if (!X().TABS.some(t => t[0] === "cap")) return "";
     let R = await capRegistros(); if (!R) return "";

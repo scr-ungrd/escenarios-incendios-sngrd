@@ -1,12 +1,16 @@
 {
   "portal": "Escenarios Incendios Forestales y Capacidades del SNGRD",
   "descripcion": "Inventario (manifiesto) de los conjuntos de datos que alimentan el portal. Este archivo documenta QUÉ datos existen y DÓNDE van. Es la referencia para agregar nuevos datos; vea README.md, sección '¿Dónde debo colocar nuevos datos?'.",
-  "version_datos": "2026-10-22",
+  "version_datos": "2026-12-17",
   "datasets": {
     "viirs": {
       "descripcion": "Frecuencia de incendios VIIRS (agregados por país, departamento y municipio) + límites geográficos.",
       "ruta": "data/viirs/",
-      "archivos": ["datos_app.json", "deptos.geojson", "municipios.geojson"],
+      "archivos": [
+        "datos_app.json",
+        "deptos.geojson",
+        "municipios.geojson"
+      ],
       "formato": "JSON / GeoJSON",
       "lo_usa": "index.html (pestañas 'Frecuencia de incendios VIIRS' y 'Área quemada')",
       "cobertura": "2014 – 2026",
@@ -32,7 +36,11 @@
     "lluvia": {
       "descripcion": "Lluvia antecedente (CHIRPS, 90 días previos a cada evento de incendio). Metadatos + índice + binario compacto de eventos. San Andrés (88001) y Providencia (88564): la lluvia sale de estaciones diarias del IDEAM de cada isla, porque CHIRPS no cubre las islas.",
       "ruta": "data/lluvia/",
-      "archivos": ["lluvia_app.json", "indice.json", "eventos.bin"],
+      "archivos": [
+        "lluvia_app.json",
+        "indice.json",
+        "eventos.bin"
+      ],
       "formato": "JSON + binario uint16 (eventos.bin)",
       "lo_usa": "index.html (pestaña 'Lluvia antecedente')",
       "cobertura": "2014-04-01 … 2026-09-21",
@@ -41,27 +49,37 @@
     "area": {
       "descripcion": "Área quemada (MapBiomas Fuego, 30 m) en hectáreas por año y mes, por departamento y municipio. La usa el motor del asistente de IA para análisis y comparaciones.",
       "ruta": "data/area/",
-      "archivos": ["mb_mes.json"],
+      "archivos": [
+        "mb_mes.json"
+      ],
       "formato": "JSON (anios[], deptos{cod:[[12 meses]×años]}, mpios{...})",
       "lo_usa": "asistente_datos.js (consultas de área quemada del asistente de IA)",
       "cobertura": "2014 – 2025",
       "como_actualizar": "Regenerar mb_mes.json desde MapBiomas (entorno de desarrollo) y reemplazar el archivo."
     },
     "wfs": {
-      "descripcion": "Detecciones diarias OroraTech WildFire Solution (WFS) + límites simplificados. El visor WFS (wfs.html) lee el parquet en el navegador con hyparquet.",
+      "descripcion": "Detecciones diarias OroraTech WildFire Solution (WFS) + límites simplificados. La pestaña WFS del portal (index.html) lee en el navegador, con hyparquet, el parquet liviano incendios_web.parquet (6 columnas: fecha, departamento, municipio, lat, lon, confianza).",
       "ruta": "data/wfs/",
-      "archivos": ["incendios.parquet", "departamentos_simplificado.geojson", "municipios_simplificado.geojson"],
+      "archivos": [
+        "incendios_web.parquet",
+        "departamentos_simplificado.geojson",
+        "municipios_simplificado.geojson",
+        "parques_simplificado.geojson"
+      ],
       "formato": "Parquet + GeoJSON",
-      "lo_usa": "wfs.html (iframe 'Frecuencia de incendios WFS')",
-      "cobertura": "octubre–mayo, varias temporadas",
-      "como_actualizar": "Regenerar incendios.parquet con el pipeline de OroraTech y reemplazarlo. GitHub Pages soporta range-requests, así que la lectura parcial del parquet funciona correctamente."
+      "lo_usa": "index.html (pestaña nativa 'Frecuencia de incendios WFS')",
+      "cobertura": "7 dic 2019 – 1 dic 2026 (693.922 detecciones; el visor muestra las de octubre a mayo)",
+      "como_actualizar": "En desarrollo, reemplazar data/processed/incendios.parquet (pipeline de OroraTech) y correr 'python actualizar_datos.py', que genera incendios_web.parquet y recalcula las áreas protegidas con datos; luego sincronizar. GitHub Pages soporta range-requests, así que la lectura parcial del parquet funciona correctamente."
     },
     "capacidades": {
-      "descripcion": "Matriz Nacional de Capacidades para la Atención de Incendios (SNGRD). NOTA: estos datos están EMBEBIDOS dentro de capacidades_sngrd.html; no hay archivo de datos separado.",
-      "ruta": "capacidades_sngrd.html (datos embebidos)",
-      "formato": "JavaScript embebido",
-      "lo_usa": "capacidades_sngrd.html (iframe 'Capacidades de respuesta')",
-      "como_actualizar": "En el entorno de desarrollo, correr actualizar_capacidades.py con los nuevos .xlsx (ver LEEME_capacidades) y copiar el capacidades_sngrd.html regenerado a esta carpeta."
+      "descripcion": "Matriz Nacional de Capacidades para la Atención de Incendios (SNGRD): un arreglo JSON con un registro por capacidad (519 a 2026-12-17; 479 de matrices por entidad + 40 de la matriz unificada RDAP).",
+      "ruta": "data/capacidades/",
+      "formato": "JSON",
+      "lo_usa": "index.html (pestaña nativa 'Capacidades de respuesta', Estrategias GRD, asistente y Reporte PDF, vía window.CAP_DATOS())",
+      "como_actualizar": "En desarrollo, poner los .xlsx en christian/capacidades/, correr 'python actualizar_capacidades.py' (escribe capacidades_app.json y la matriz unificada en Excel; ver LEEME_capacidades) y sincronizar.",
+      "archivos": [
+        "capacidades_app.json"
+      ]
     }
   }
 }
