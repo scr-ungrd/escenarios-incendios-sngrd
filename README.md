@@ -281,11 +281,17 @@ quién la hizo, y cada cambio queda en una **bitácora**.
 - **Tablero:** lee la base en línea con caché (solo descarga si hubo cambios); si no responde,
   usa `data/capacidades/capacidades_app.json`.
 
-**Puesta en marcha (una vez, en la consola de Firebase):** activar *Authentication → Correo/contraseña*,
+**Estado:** en producción desde 2026-12-22 (Firebase configurado, administrador creado, 519 registros
+importados). La base en línea es la fuente de verdad; el JSON de `data/capacidades/` es el respaldo.
+Si se modifica `serverless/firestore.rules`, hay que **publicarlas también en la consola** (GitHub no
+las aplica).
+
+**Puesta en marcha (ya realizada; por si hubiera que repetirla):** activar *Authentication → Correo/contraseña*,
 agregar `scr-ungrd.github.io` a los dominios autorizados, publicar `serverless/firestore.rules`, crear el
 primer administrador (usuario en Authentication + documento `usuarios/{UID}` con `rol = admin`,
 `activo = true`) y, desde el módulo, **Herramientas → Importar matriz inicial**. Guía completa en
-`LEEME_actualizacion_capacidades.md` (carpeta de desarrollo).
+`LEEME_actualizacion_capacidades.md` (carpeta de desarrollo), que también explica cómo agregar actores o
+campos, cambiar permisos y resolver problemas de ingreso.
 <!-- FIN-SECCION-CAPACIDADES-EN-LINEA -->
 
 ---
