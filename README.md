@@ -22,7 +22,7 @@ Tablero que unifica seis módulos de análisis de incendios para Colombia:
 | **Área quemada** | Cicatriz de fuego (MapBiomas) | `index.html` (nativo) |
 | **Lluvia antecedente** | Lluvia CHIRPS de los 90 días previos a cada evento (San Andrés/Providencia: estaciones IDEAM) | `index.html` (nativo) |
 | **Estrategias GRD** | Estrategias SRR–UNGRD por territorio: mapa + matriz de medidas + diagnóstico, catálogo y fichas PDF | `index.html` + `estrategias.js` (nativo) |
-| **Capacidades de respuesta** | Matriz Nacional de Capacidades SNGRD | `index.html` (nativo; registros en `data/capacidades/`) |
+| **Capacidades de respuesta** | Matriz Nacional de Capacidades SNGRD | `index.html` (nativo; base en línea Firestore + respaldo en `data/capacidades/`; botón «✎ Actualizar capacidades») |
 
 Los mapas D3 muestran **San Andrés** en un recuadro (inset). Incluye además un **asistente de IA** flotante que **calcula y compara cifras** de todas las pestañas (`asistente_datos.js`), **Reporte PDF** (captura la vista actual) y un **contador de visitas** en el pie (Firebase Firestore; la `firebaseConfig` pública se pone en `config.js` → `window.FIREBASE_CONFIG`, no cuenta en localhost).
 
@@ -85,7 +85,7 @@ Todos los datos van bajo **`data/`**. El inventario está en [`data/index.json`]
 | **agregados VIIRS actualizados** | `data/viirs/` | JSON/GeoJSON | reemplace `datos_app.json`, `deptos.geojson`, `municipios.geojson` |
 | **lluvia antecedente actualizada** | `data/lluvia/` | JSON + `.bin` | reemplace `lluvia_app.json`, `indice.json`, `eventos.bin` |
 | **detecciones WFS actualizadas** | `data/wfs/` | Parquet/GeoJSON | reemplace `incendios.parquet` (+ geojson si cambian) |
-| **capacidades actualizadas** | `data/capacidades/` | JSON | regénelo con `actualizar_capacidades.py` en desarrollo y sincronice (copia `capacidades_app.json`) |
+| **capacidades actualizadas** | base en línea (Firestore) | — | las entidades las cargan con «✎ Actualizar capacidades» (sección O); `data/capacidades/capacidades_app.json` es solo el respaldo |
 
 **Ejemplo concreto — agregar octubre de 2026:**
 1. Genere `2026-10.json` con el pipeline y cópielo a `data/puntos_mes/2026-10.json`.
@@ -264,6 +264,29 @@ window.PORTAL_PASSWORD = "****";   // pide contraseña
 > directa. Es suficiente para una **vista previa** de datos que de todos modos serán públicos.
 > Si se necesitara acceso realmente restringido, la vía correcta sería **Cloudflare Access**
 > con un dominio propio (no GitHub Pages).
+
+<!-- INICIO-SECCION-CAPACIDADES-EN-LINEA -->
+## O. Actualización de capacidades en línea (usuarios y contraseña)
+
+En la pestaña **Capacidades de respuesta**, el botón **«✎ Actualizar capacidades»** abre un módulo
+(`capacidades_editor.js`) donde las entidades designadas ingresan con **correo y contraseña**
+(Firebase Authentication) y **crean, consultan, actualizan o eliminan** sus capacidades en **Cloud
+Firestore** (mismo proyecto del contador). Cada registro guarda su **fecha de actualización** y
+quién la hizo, y cada cambio queda en una **bitácora**.
+
+- **Editor:** administra solo las capacidades de su actor (DCC, CRC, PONALSAR, BRIAD, DNBC, PNN…).
+- **Administrador:** todos los actores, alta y retiro de usuarios, bitácora, importación y exportación (JSON/CSV).
+- **Seguridad:** la aplican las reglas de Firestore en el servidor (`serverless/firestore.rules`);
+  la `firebaseConfig` de `config.js` es pública por diseño.
+- **Tablero:** lee la base en línea con caché (solo descarga si hubo cambios); si no responde,
+  usa `data/capacidades/capacidades_app.json`.
+
+**Puesta en marcha (una vez, en la consola de Firebase):** activar *Authentication → Correo/contraseña*,
+agregar `scr-ungrd.github.io` a los dominios autorizados, publicar `serverless/firestore.rules`, crear el
+primer administrador (usuario en Authentication + documento `usuarios/{UID}` con `rol = admin`,
+`activo = true`) y, desde el módulo, **Herramientas → Importar matriz inicial**. Guía completa en
+`LEEME_actualizacion_capacidades.md` (carpeta de desarrollo).
+<!-- FIN-SECCION-CAPACIDADES-EN-LINEA -->
 
 ---
 

@@ -336,6 +336,14 @@ th.wbar{min-width:150px}
 /* =============== Capacidades de respuesta (Matriz Nacional SNGRD) — módulo nativo =============== */
 /* Estilos del antiguo capacidades_sngrd.html, acotados a #cap-app para no chocar con el portal. */
 #pane-cap .wfsbar{font-size:13px;color:var(--ink-2);margin:0 0 8px}
+#pane-cap .cap-cabecera{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+#pane-cap .cap-cabecera .wfsbar{flex:1 1 420px}
+#pane-cap .cap-acciones{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+#pane-cap .cap-fuente{font-size:12px;color:var(--ink-3)}
+#pane-cap .cap-btn-editor{font:600 13px var(--f-body);background:#0F4C3A;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;box-shadow:var(--shadow)}
+#pane-cap .cap-btn-editor:hover{background:#13654D}
+#pane-cap .cap-btn-editor:disabled{opacity:.6;cursor:wait}
+@media print{ #pane-cap .cap-acciones{display:none !important} }
 #cap-app{position:relative;container:cap / inline-size;font-family:var(--font-body); color:var(--ink); background:var(--bg);
   font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased;;border-radius:12px;box-shadow:var(--shadow)}
 #cap-app{
@@ -989,7 +997,11 @@ header.top{border-bottom:3px solid var(--azul);padding-bottom:10px;margin-bottom
   </section>
 
   <section class="pane" id="pane-cap" role="tabpanel" aria-labelledby="tab-cap" hidden>
-    <p class="wfsbar"><b>Matriz Nacional de Capacidades para la Atención de Incendios · SNGRD</b>. Capacidades reportadas por las entidades (DCC, Ejército Nacional, Policía Nacional - PONALSAR); filtre por departamento, municipio y categoría.</p>
+    <div class="cap-cabecera">
+      <p class="wfsbar"><b>Matriz Nacional de Capacidades para la Atención de Incendios · SNGRD</b>. Capacidades reportadas por las entidades (DCC, Ejército Nacional, Policía Nacional - PONALSAR); filtre por departamento, municipio y categoría.</p>
+      <div class="cap-acciones"><span id="cap-fuente" class="cap-fuente"></span>
+        <button type="button" id="btnCapEditor" class="cap-btn-editor" title="Ingresar, actualizar o eliminar capacidades (requiere usuario)">✎ Actualizar capacidades</button></div>
+    </div>
     <div id="cap-app">
 <div class="wrap">
   <!-- KPIs -->
@@ -4111,6 +4123,32 @@ window.WFS_INICIAR = () => {
 if(window.WFS_PEDIDO) window.WFS_INICIAR();               // la pestaña ya estaba abierta al cargar el portal
 </script>
 <script>
+/* =============== Conexión compartida a Firebase ===============
+   La usan el contador de visitas, la pestaña Capacidades (datos en línea) y su módulo de actualización.
+   - Producción: window.FIREBASE_CONFIG (config.js).
+   - Desarrollo local sin config.js: proyecto de demostración contra el emulador local
+     (capacidades_firebase/emulador.cmd). Con config.js en local, ?emulador=1 fuerza el emulador. */
+(() => {
+  const V = '10.14.1', URL_FB = `https://www.gstatic.com/firebasejs/${V}/`;
+  const h = location.hostname, local = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(h);
+  const real = window.FIREBASE_CONFIG;
+  const realOk = !!(real && real.projectId && real.apiKey && !/TU_|AIza\.\.\.|xxxx|example/i.test((real.apiKey || '') + (real.appId || '')));
+  const emulador = local && (!realOk || new URLSearchParams(location.search).has('emulador'));
+  window.FB_INFO = { emulador, disponible: realOk || emulador, URL_FB, local };
+  let prom = null;
+  window.FB = () => (prom ||= (async () => {
+    if(!realOk && !emulador) return null;
+    const cfg = emulador ? { apiKey:'demo-key', authDomain:'demo-capacidades.firebaseapp.com', projectId:'demo-capacidades', appId:'demo-app' } : real;
+    const appMod = await import(URL_FB + 'firebase-app.js');
+    const fs = await import(URL_FB + 'firebase-firestore.js');
+    const app = appMod.initializeApp(cfg);
+    const db = fs.getFirestore(app);
+    if(emulador) fs.connectFirestoreEmulator(db, '127.0.0.1', 8085);
+    return { app, db, fs, appMod, cfg, emulador, URL_FB };
+  })().catch(e => { console.warn('Firebase no disponible:', e); prom = null; return null; }));
+})();
+</script>
+<script>
 /* =============== Capacidades de respuesta — módulo nativo ===============
    Antes era capacidades_sngrd.html embebido por iframe, con los registros dentro del HTML.
    Ahora los registros están en capacidades_app.json (lo genera actualizar_capacidades.py) y
@@ -4118,10 +4156,54 @@ if(window.WFS_PEDIDO) window.WFS_INICIAR();               // la pestaña ya esta
    El tablero se construye la primera vez que se abre la pestaña (window.CAP_INICIAR). */
 (() => {
   const CAP_URL = 'data/capacidades/capacidades_app.json';
+  const CAT_URL = 'data/capacidades/capacidades_catalogos.json';   // listas del formulario de actualización
+  window.CAP_URLS = { registros: CAP_URL, catalogos: CAT_URL };
+  const CACHE = 'cap_cache_v1';
+  // Actores del módulo de actualización (los mismos de capacidades_editor.js y de las reglas de Firestore)
+  window.CAP_ACTORES = { COING:'COING – Ejército Nacional de Colombia', BRIAD:'BRIAD – Ejército Nacional de Colombia',
+    ARC:'Armada de la República de Colombia', FAC:'Fuerza Aeroespacial Colombiana', AVIPO:'AVIPO – Policía Nacional de Colombia',
+    PONALSAR:'PONALSAR – Policía Nacional de Colombia', DCC:'Defensa Civil Colombiana', CRC:'Cruz Roja Colombiana',
+    DNBC:'Dirección Nacional de Bomberos de Colombia', PNN:'Parques Nacionales Naturales de Colombia', SMD:'SMD – UNGRD', SDG:'SDG – UNGRD' };
+  const aRegistro = d => { const r = {...d}; for(const k of ['actualizado','creado']) if(r[k] && r[k].toDate) r[k] = r[k].toDate().toISOString(); return r; };
+  // Base en línea: lee meta/capacidades (1 lectura); solo descarga la colección si cambió desde la última visita.
+  async function desdeBase(){
+    const fb = window.FB ? await window.FB() : null; if(!fb) return null;
+    const { doc, getDoc, getDocs, collection } = fb.fs;
+    const limite = ms => new Promise((_, mal) => setTimeout(() => mal(new Error('la base no respondió en ' + ms/1000 + ' s')), ms));
+    const m = await Promise.race([getDoc(doc(fb.db, 'meta', 'capacidades')), limite(6000)]);
+    if(!m.exists()) return null;                                  // base aún sin cargar → archivo JSON
+    const ver = (m.data().actualizado && m.data().actualizado.toMillis) ? m.data().actualizado.toMillis() : 0;
+    try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null');
+      if(c && c.ver === ver && c.proy === fb.cfg.projectId && Array.isArray(c.regs) && c.regs.length) return { regs:c.regs, ver }; } catch(e) {}
+    const s = await Promise.race([getDocs(collection(fb.db, 'capacidades')), limite(20000)]);
+    const regs = s.docs.map(d => aRegistro(d.data())).sort((x, y) => String(x.id).localeCompare(String(y.id), 'es', {numeric:true}));
+    try { localStorage.setItem(CACHE, JSON.stringify({ ver, proy: fb.cfg.projectId, regs })); } catch(e) {}
+    return { regs, ver };
+  }
   let capProm = null;
-  window.CAP_DATOS = () => (capProm ||= fetch(CAP_URL, {cache:'no-cache'})
-    .then(r => { if(!r.ok) throw new Error(CAP_URL + ' (' + r.status + ')'); return r.json(); })
-    .catch(e => { console.error(e); capProm = null; return []; }));
+  window.CAP_FUENTE = null;   // 'base' (Firestore) | 'archivo' (capacidades_app.json)
+  window.CAP_DATOS = () => (capProm ||= (async () => {
+    try { const r = await desdeBase();
+      if(r && r.regs.length){ window.CAP_FUENTE = { tipo:'base', ver:r.ver }; return r.regs; } }
+    catch(e) { console.warn('Capacidades: base en línea no disponible, se usa el archivo.', e); }
+    try { const r = await fetch(CAP_URL, {cache:'no-cache'}); if(!r.ok) throw new Error(CAP_URL + ' (' + r.status + ')');
+      window.CAP_FUENTE = { tipo:'archivo' }; return await r.json(); }
+    catch(e) { console.error(e); capProm = null; return []; }
+  })());
+  // Tras editar: olvidar la copia en memoria y en caché para volver a leer la base
+  window.CAP_RECARGAR = () => { capProm = null; try { localStorage.removeItem(CACHE); } catch(e) {} };
+
+  // Botón «Actualizar capacidades»: carga el módulo de actualización bajo demanda
+  document.getElementById('btnCapEditor')?.addEventListener('click', async ev => {
+    const b = ev.currentTarget; b.disabled = true;
+    try {
+      if(!window.CAP_EDITOR) await new Promise((ok, mal) => { const s = document.createElement('script');
+        s.src = 'capacidades_editor.js?v=' + Date.now(); s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar capacidades_editor.js'));
+        document.head.appendChild(s); });
+      window.CAP_EDITOR.abrir();
+    } catch(e) { alert(e.message); }
+    finally { b.disabled = false; }
+  });
 
   let iniciado = false, mapaCap = null;
   async function arrancar(CAP){
@@ -4508,11 +4590,14 @@ const GRUPOS = [
     ['alcance','Alcance operativo'],['movil','Capacidad de movilización'],['tAlist','Tiempo de alistamiento'],['tMov','Tiempo de movilización'],
     ['apoyo','Apoyo fuera de jurisdicción'],['esp','Capacidad especializada'],['nivel','Nivel de capacidad']]],
   ['Calidad del dato', '', [['calidad','Calidad del dato'],['obs','Observaciones']]],
+  ['Registro en línea', '', [['actorNom','Actor responsable'],['actualizadoTxt','Última actualización'],['actualizadoPor','Actualizado por']]],
   ['Matriz unificada · Programa RDAP (atributos nuevos)', 'rdap', [['fuente','Fuente de financiación'],['evento','Evento de origen'],['rdap','ID registro RDAP'],
     ['fDon','Fecha correo donación'],['benef','Entidad beneficiaria original'],['ayuda','Tipo de ayuda humanitaria'],['lote','Descripción del lote RDAP'],
     ['usd','Presupuesto (US$)'],['recep','Estado de recepción'],['sala','Articulación sala de crisis']]],
 ];
 function abrirDetalle(c){
+  c = {...c, actorNom: (window.CAP_ACTORES||{})[c.actor] || c.actor,
+       actualizadoTxt: c.actualizado ? new Date(c.actualizado).toLocaleString('es-CO',{dateStyle:'long',timeStyle:'short'}) : ''};
   const val = (k,v) => k==='usd' ? usd(v) : (k==='cant' && typeof v==='number') ? fmt(v) : v;
   let html='';
   GRUPOS.forEach(([tit,cls,campos])=>{
@@ -4628,6 +4713,10 @@ document.getElementById('cap-backBtn').addEventListener('click',backToDep);
     if(iniciado){ if(mapaCap) setTimeout(() => mapaCap.invalidateSize(), 60); return; }
     iniciado = true;
     const CAP = await window.CAP_DATOS();
+    const f = window.CAP_FUENTE, el = document.getElementById('cap-fuente');
+    if(el && f) el.textContent = f.tipo === 'base'
+      ? 'Datos en línea · actualizados el ' + new Date(f.ver).toLocaleString('es-CO', {dateStyle:'medium', timeStyle:'short'})
+      : 'Datos del archivo publicado (capacidades_app.json)';
     if(!CAP.length){ document.getElementById('cap-app').insertAdjacentHTML('afterbegin',
       '<p class="empty" style="padding:14px">No se pudieron cargar los registros (capacidades_app.json).</p>'); return; }
     await arrancar(CAP);
@@ -4855,15 +4944,14 @@ document.getElementById('cap-backBtn').addEventListener('click',backToDep);
      Guía: Guia_Contador_Visitas_Firebase (crear proyecto Firebase → Firestore + reglas → pegar config). -->
 <script type="module">
   (async () => {
-    const cfg = window.FIREBASE_CONFIG, el = document.getElementById("visitas");
-    if (!el || !cfg || !cfg.projectId || !cfg.apiKey || /TU_|AIza\.\.\.|xxxx|example/i.test((cfg.apiKey || "") + (cfg.appId || ""))) return;   // sin configurar → no se muestra
+    const el = document.getElementById("visitas");
+    if (!el || !window.FB || !window.FB_INFO.disponible) return;   // sin configurar → no se muestra
     const h = location.hostname;
     const esLocal = location.protocol === "file:" || h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h.endsWith(".local");
     try {
-      const V = "10.14.1";
-      const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-      const { getFirestore, doc, getDoc, runTransaction } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-      const db = getFirestore(initializeApp(cfg));
+      const fb = await window.FB();
+      if (!fb || fb.emulador) return;                    // con el emulador local no hay contador real
+      const { db } = fb, { doc, getDoc, runTransaction } = fb.fs;
       const ref = doc(db, "contadores", "visitas");
       let total;
       if (esLocal) {                                   // en local NO cuenta: solo lee para mostrar

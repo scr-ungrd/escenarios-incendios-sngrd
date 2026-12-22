@@ -40,7 +40,10 @@ Cada pestaña tiene un **asistente de IA** flotante (ahora **analiza y compara c
 | Ruta | Rol |
 |---|---|
 | `index.html` | **Portal principal** (punto de entrada). |
-| `data/capacidades/capacidades_app.json` | Registros de Capacidades (pestaña Capacidades, Estrategias GRD y asistente). |
+| `data/capacidades/capacidades_app.json` | Respaldo de los registros de Capacidades (la fuente principal es la base en línea de Firestore). |
+| `data/capacidades/capacidades_catalogos.json` | Listas del formulario de actualización (catálogos, DIVIPOLA, entidades). |
+| `capacidades_editor.js` | Módulo «✎ Actualizar capacidades»: ingreso con usuario, carga y edición en línea, usuarios y bitácora. |
+| `serverless/firestore.rules` | Reglas de seguridad de Firestore (contador de visitas + módulo de capacidades). |
 | `estrategias.js` | Módulo nativo de la pestaña **Estrategias GRD**. |
 | `asistente_datos.js` | Motor de datos del asistente: calcula cifras de todas las pestañas. |
 | `config.js` | Configuración (URL del asistente de IA). |

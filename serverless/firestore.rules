@@ -1,0 +1,110 @@
+rules_version = '2';
+// =====================================================================================
+//  Reglas de Cloud Firestore · proyecto escenarios-incendios-sngrd
+//  Publicar en: Consola de Firebase → Firestore Database → Reglas → (pegar todo) → Publicar
+//
+//  Colecciones:
+//   contadores/visitas   Contador de visitas del portal (sin cambios respecto a la guía original).
+//   capacidades/{id}     Matriz Nacional de Capacidades (lectura pública: alimenta el portal).
+//   meta/capacidades     Versión de la matriz (el portal la consulta para saber si hay cambios).
+//   usuarios/{uid}       Usuarios del módulo de actualización (rol admin | editor, actor, activo).
+//   historial/{id}       Bitácora de cambios (solo la lee el administrador).
+//
+//  Un usuario de Firebase Authentication NO tiene ningún permiso por sí solo: necesita un
+//  documento usuarios/{uid} con activo == true, creado por un administrador.
+// =====================================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- utilidades ----------
+    function perfilRef() { return /databases/$(database)/documents/usuarios/$(request.auth.uid); }
+    function perfil()    { return get(perfilRef()).data; }
+    function activo()    { return request.auth != null && exists(perfilRef()) && perfil().activo == true; }
+    function esAdmin()   { return activo() && perfil().rol == 'admin'; }
+    function esEditor()  { return activo() && (perfil().rol == 'editor' || perfil().rol == 'admin'); }
+    function miActor()   { return perfil().actor; }
+    function correo()    { return request.auth.token.email; }
+
+    // Actores habilitados (deben coincidir con ACTORES en capacidades_editor.js)
+    function actorValido(a) {
+      return a in ['COING','BRIAD','ARC','FAC','AVIPO','PONALSAR','DCC','CRC','DNBC','PNN','SMD','SDG'];
+    }
+
+    // Campos permitidos en un registro de capacidad (mismas claves que capacidades_app.json)
+    function camposCapacidad() {
+      return ['id','ent','tipoEnt','dep','mun','divipola','cat','tipo','desc','cant','und','estado',
+              'disp','nivel','esp','alcance','lat','lon','fecha','idEnt','capTec','d247','pers',
+              'auton','movil','tAlist','tMov','apoyo','calidad','obs','fuente','evento','rdap','fDon',
+              'benef','ayuda','lote','usd','recep','sala','o',
+              'actor','creado','creadoPor','actualizado','actualizadoPor'];
+    }
+    // Validación mínima de un registro que se crea o modifica
+    function capacidadValida(d) {
+      return d.keys().hasOnly(camposCapacidad())
+          && d.keys().hasAll(['id','ent','cat','divipola','actor','actualizado','actualizadoPor'])
+          && d.id is string && d.id.size() > 0 && d.id.size() <= 40
+          && d.ent is string && d.ent.size() > 0 && d.ent.size() <= 200
+          && d.cat is string && d.cat.size() > 0
+          && d.divipola is string && d.divipola.matches('^([0-9]{5})?$')   // vacío solo en registros heredados
+          && actorValido(d.actor)
+          && d.actualizado == request.time            // fecha de actualización la pone el servidor
+          && d.actualizadoPor == correo();            // y queda registrado quién la hizo
+    }
+
+    // ---------- contador de visitas (igual a la guía original) ----------
+    match /contadores/visitas {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['total'])
+                    && request.resource.data.total == 1;
+      allow update: if request.resource.data.keys().hasOnly(['total'])
+                    && request.resource.data.total == resource.data.total + 1;
+    }
+
+    // ---------- capacidades ----------
+    match /capacidades/{capId} {
+      allow read: if true;                                          // el portal es de consulta pública
+      allow create: if esEditor()
+                    && capacidadValida(request.resource.data)
+                    && request.resource.data.id == capId
+                    && (esAdmin() || request.resource.data.actor == miActor());
+      allow update: if esEditor()
+                    && capacidadValida(request.resource.data)
+                    && request.resource.data.id == resource.data.id      // el ID no cambia
+                    && (esAdmin() || (resource.data.actor == miActor()
+                                      && request.resource.data.actor == miActor()));
+      allow delete: if esAdmin() || (esEditor() && resource.data.actor == miActor());
+    }
+
+    // ---------- versión de la matriz (para la caché del portal) ----------
+    match /meta/capacidades {
+      allow read: if true;
+      allow create, update: if esEditor()
+                    && request.resource.data.keys().hasOnly(['actualizado','por','total'])
+                    && request.resource.data.actualizado == request.time
+                    && request.resource.data.por == correo();
+    }
+
+    // ---------- usuarios del módulo ----------
+    match /usuarios/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid) || esAdmin();
+      allow create, update: if esAdmin()
+                    && request.resource.data.keys().hasOnly(['correo','nombre','rol','actor','activo','creado','creadoPor','actualizado'])
+                    && request.resource.data.rol in ['admin','editor']
+                    && (request.resource.data.rol == 'admin' || actorValido(request.resource.data.actor))
+                    && request.resource.data.activo is bool
+                    && !(uid == request.auth.uid && request.resource.data.activo == false);   // no desactivarse a sí mismo
+      allow delete: if esAdmin() && uid != request.auth.uid;
+    }
+
+    // ---------- bitácora ----------
+    match /historial/{hid} {
+      allow read: if esAdmin();
+      allow create: if esEditor()
+                    && request.resource.data.keys().hasOnly(['accion','capId','actor','ent','por','fecha','detalle'])
+                    && request.resource.data.accion in ['crear','editar','eliminar','importar','usuario']
+                    && request.resource.data.por == correo()
+                    && request.resource.data.fecha == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

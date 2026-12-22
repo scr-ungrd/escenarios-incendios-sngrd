@@ -72,13 +72,14 @@
       "como_actualizar": "En desarrollo, reemplazar data/processed/incendios.parquet (pipeline de OroraTech) y correr 'python actualizar_datos.py', que genera incendios_web.parquet y recalcula las áreas protegidas con datos; luego sincronizar. GitHub Pages soporta range-requests, así que la lectura parcial del parquet funciona correctamente."
     },
     "capacidades": {
-      "descripcion": "Matriz Nacional de Capacidades para la Atención de Incendios (SNGRD): un arreglo JSON con un registro por capacidad (519 a 2026-12-17; 479 de matrices por entidad + 40 de la matriz unificada RDAP).",
+      "descripcion": "Matriz Nacional de Capacidades para la Atención de Incendios (SNGRD). Fuente principal: base en línea Cloud Firestore (colección capacidades), alimentada por las entidades con el módulo «Actualizar capacidades». capacidades_app.json es el respaldo que usa el portal si la base no responde; capacidades_catalogos.json trae las listas del formulario.",
       "ruta": "data/capacidades/",
       "formato": "JSON",
-      "lo_usa": "index.html (pestaña nativa 'Capacidades de respuesta', Estrategias GRD, asistente y Reporte PDF, vía window.CAP_DATOS())",
-      "como_actualizar": "En desarrollo, poner los .xlsx en christian/capacidades/, correr 'python actualizar_capacidades.py' (escribe capacidades_app.json y la matriz unificada en Excel; ver LEEME_capacidades) y sincronizar.",
+      "lo_usa": "index.html (pestaña Capacidades, Estrategias GRD, asistente y Reporte PDF, vía window.CAP_DATOS()); capacidades_editor.js (formulario)",
+      "como_actualizar": "En línea: portal → Capacidades de respuesta → Actualizar capacidades (usuario y contraseña). Respaldo: Herramientas → Descargar JSON y reemplazar capacidades_app.json en desarrollo; matrices Excel nuevas: actualizar_capacidades.py y luego Herramientas → Importar. Ver LEEME_actualizacion_capacidades.md en desarrollo.",
       "archivos": [
-        "capacidades_app.json"
+        "capacidades_app.json",
+        "capacidades_catalogos.json"
       ]
     }
   }
